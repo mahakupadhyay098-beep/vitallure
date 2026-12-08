@@ -1,0 +1,3165 @@
+import React, { useState, useEffect, useMemo } from 'react';
+import {
+  ShoppingBag, User, Search, Menu, X, ChevronRight, Sparkles,
+  Leaf, Heart, Check, ArrowRight, ShieldCheck, Clock, Package,
+  Plus, Minus, Trash2, Star, Calendar, HelpCircle, Phone,
+  Mail, MapPin, Lock, Settings, BarChart3, Users, FileText,
+  Tag, Bell, Edit3, Eye, RefreshCw, AlertCircle, CheckCircle2,
+  CreditCard, Truck, Info, ExternalLink, MessageCircle, Award
+} from 'lucide-react';
+
+/**
+ * VITALLURE - Ayurvedic-Inspired Beauty, Nutrition & Wellness
+ * Primary Tagline: "Nourishment That Shows in You."
+ * Campaign Tagline: "Feed Your Glow. Feel Your Best."
+ */
+
+// --- INITIAL DATA & EDITABLE STORE STATE ---
+const INITIAL_PRODUCTS = [
+  {
+    id: 'vitallure-glow',
+    slug: 'glow',
+    name: 'Vitallure Glow',
+    subtitle: 'Everyday Beauty & Skin Wellness Ritual',
+    category: 'Beauty & Skin Wellness',
+    status: 'active',
+    isHero: true,
+    accentColor: '#EEDDD7',
+    badgeColor: '#C6A66B',
+    shortDesc: 'Your everyday beauty-inspired wellness ritual designed around skin hydration and glow support.',
+    longDesc: 'Vitallure Glow brings together the traditional wisdom of Indian botanicals like Amla and Centella with modern hydration-support ingredients in a delicious, ready-to-consume vegetarian jelly stick. No water, no mixing—just tear, enjoy, and nourish from within.',
+    botanicals: [
+      {
+        name: 'Amla (Indian Gooseberry)',
+        origin: 'Traditional Indian Botanical',
+        role: 'Traditionally revered in Ayurveda for supporting natural radiance, vitality, and everyday antioxidant nourishment.'
+      },
+      {
+        name: 'Centella Asiatica (Gotu Kola)',
+        origin: 'Ayurvedic Calming Herb',
+        role: 'Historically valued in holistic skincare rituals for supporting skin barrier harmony and soothing hydration.'
+      },
+      {
+        name: 'Hydration-Support Complex',
+        origin: 'Modern Nutrition Direction',
+        role: 'Formulated to complement daily moisture retention and supple skin texture as part of a balanced lifestyle.'
+      }
+    ],
+    variants: [
+      { id: 'glow-single', name: 'Single Stick Trial', sticks: 1, price: 49, perStick: 49.00, label: 'Try Now' },
+      { id: 'glow-pack30', name: '30-Day Glow Pack', sticks: 30, price: 1199, perStick: 39.97, label: 'Most Popular' },
+      { id: 'glow-sub', name: 'Monthly Glow Subscription', sticks: 30, price: 1099, perStick: 36.63, label: 'Best Value • Save ₹100', isSubscription: true }
+    ],
+    inventory: 240,
+    reviews: [] // Strictly no fake reviews per compliance guidelines
+  },
+  {
+    id: 'vitallure-recover',
+    slug: 'recover',
+    name: 'Vitallure Recover',
+    subtitle: 'Active Lifestyle & Post-Movement Replenishment',
+    category: 'Fitness & Recovery',
+    status: 'coming_soon',
+    isHero: false,
+    accentColor: '#B7C5A4',
+    badgeColor: '#314B3B',
+    shortDesc: 'Wellness designed around your active lifestyle and post-workout recovery support.',
+    longDesc: 'Crafted for urban movers, runners, and mindful fitness enthusiasts. Vitallure Recover pairs revitalizing Indian botanicals with clean hydration electrolytes in a portable vegetarian jelly stick.',
+    botanicals: [
+      {
+        name: 'Ashwagandha Root Inspiration',
+        origin: 'Adaptogenic Botanical',
+        role: 'Traditionally utilized to support physical resilience and post-activity balance.'
+      },
+      {
+        name: 'Tart Cherry & Botanical Electrolytes',
+        origin: 'Modern Active Nutrition',
+        role: 'Designed to complement post-exercise replenishment in a convenient zero-prep stick.'
+      }
+    ],
+    variants: [],
+    inventory: 0,
+    reviews: []
+  },
+  {
+    id: 'vitallure-calm',
+    slug: 'calm',
+    name: 'Vitallure Calm',
+    subtitle: 'Evening Wind-Down & Mindful Balance',
+    category: 'Relaxation & Wellness',
+    status: 'coming_soon',
+    isHero: false,
+    accentColor: '#E5E2D9',
+    badgeColor: '#8C7A5B',
+    shortDesc: 'Make space for a more balanced everyday ritual and serene evening decompression.',
+    longDesc: 'Modern city life moves fast. Vitallure Calm is our upcoming evening ritual designed with soothing Ayurvedic herbs to help you transition gracefully from busy workdays into restful nights.',
+    botanicals: [
+      {
+        name: 'Brahmi & Chamomile Inspiration',
+        origin: 'Soothing Botanical Blend',
+        role: 'Traditionally appreciated in evening wellness routines for encouraging tranquility.'
+      },
+      {
+        name: 'L-Theanine & Magnesium Direction',
+        origin: 'Modern Relaxation Nutrition',
+        role: 'Selected to complement a calm, unhurried evening mindset.'
+      }
+    ],
+    variants: [],
+    inventory: 0,
+    reviews: []
+  }
+];
+
+const INITIAL_ARTICLES = [
+  {
+    id: 'art-1',
+    title: 'Amla in Modern Beauty Nutrition: Why Ancient Wisdom Endures',
+    category: 'Ayurvedic Ingredients',
+    readTime: '4 min read',
+    date: 'December 2026',
+    excerpt: 'Exploring how India’s most celebrated botanical superfruit bridges centuries-old Ayurvedic rituals with contemporary skin wellness.',
+    content: `In Indian households, Amla (Phyllanthus emblica) has never been just an ingredient—it is a generational ritual. Known in classical Ayurvedic texts as a Rasayana (rejuvenator), Amla has long been associated with vitality, inner clarity, and natural radiance.\n\nToday, urban consumers aged 18–30 are rediscovering these roots, though their lifestyles look vastly different. Between early commutes, screen exposure, and crowded schedules, preparing traditional decoctions isn't always practical.\n\nAt Vitallure, our product philosophy centers on translating this botanical heritage into an effortless, vegetarian jelly-stick format. By pairing Amla inspiration with modern hydration-support nutrition, we honor traditional Indian botanicals without requiring pills, powders, or preparation time.\n\nNote: Vitallure products are proposed wellness supplements intended to complement a balanced diet and healthy lifestyle.`
+  },
+  {
+    id: 'art-2',
+    title: 'Why Jelly Sticks Are Redefining Daily Supplement Rituals in India',
+    category: 'Everyday Nutrition',
+    readTime: '3 min read',
+    date: 'December 2026',
+    excerpt: 'From forgotten pill bottles to a refreshing afternoon ritual: how format innovation transforms consistency.',
+    content: `The most thoughtfully formulated supplement only works if you actually enjoy taking it. Across metropolitan India, supplement fatigue is real—chalky powders, oversized tablets, and sugar-laden gummies often end up forgotten in kitchen cabinets.\n\nEnter the botanical jelly stick: sleek, single-serve, vegetarian, and completely portable. Designed to slip effortlessly into a work tote, gym pouch, or travel carry-on, a jelly stick turns daily nourishment into a sensory pause.\n\nNo shaker bottles, no water needed—just tear along the notch and enjoy a clean, botanical-inspired texture that fits seamlessly into modern routines.`
+  },
+  {
+    id: 'art-3',
+    title: 'Beauty From Within: Hydration, Centella & Mindful Consistency',
+    category: 'Beauty and Wellness',
+    readTime: '5 min read',
+    date: 'November 2026',
+    excerpt: 'Topical skincare is only half the story. Discover how internal hydration habits and calming botanicals support your skin barrier.',
+    content: `True radiance rarely comes from an overnight miracle; it emerges from small, consistent daily habits. While serums and moisturizers protect the surface, internal hydration and nutrient intake lay the groundwork beneath.\n\nCentella Asiatica—revered across Asia as Gotu Kola—has become a hero in modern skincare for its soothing reputation. When paired with mindful water intake, quality sleep, and daily nourishment, botanical rituals help you look and feel refreshed even through demanding weeks.`
+  },
+  {
+    id: 'art-4',
+    title: 'Designing a 5-Minute Morning Ritual for Busy Professionals',
+    category: 'Lifestyle',
+    readTime: '3 min read',
+    date: 'November 2026',
+    excerpt: 'Simple, grounding habits to anchor your mind and nourish your body before checking your first notification.',
+    content: `Before opening emails or scrolling feeds, give yourself five uninterrupted minutes. Open a window for natural morning light, drink a tall glass of room-temperature water, take three slow breaths, and enjoy your daily Vitallure Glow stick.\n\nWhen wellness feels luxurious rather than clinical, consistency becomes second nature.`
+  }
+];
+
+const INITIAL_COUPONS = [
+  { code: 'GLOW10', discountPercent: 10, description: '10% off your first Vitallure order', active: true },
+  { code: 'RITUAL15', discountPercent: 15, description: '15% off orders above ₹1,000', active: true }
+];
+
+const FAQS = [
+  {
+    q: 'What are Vitallure Jelly Sticks?',
+    a: 'Vitallure Jelly Sticks are proposed ready-to-consume, vegetarian wellness supplements crafted with Indian botanical inspiration (such as Amla and Centella) and modern nutrition ingredients. They require no water or mixing—simply tear and enjoy.'
+  },
+  {
+    q: 'Are Vitallure products 100% vegetarian?',
+    a: 'Yes. Vitallure is conceived from the ground up as a strictly vegetarian wellness brand, using plant-derived gelling agents rather than animal gelatin.'
+  },
+  {
+    q: 'How do I consume Vitallure Glow?',
+    a: 'Tear open the top notch of one jelly stick and consume the jelly directly. Always follow the serving instructions printed on the final approved product packaging.'
+  },
+  {
+    q: 'How does the Monthly Subscription work?',
+    a: 'Selecting the Monthly Subscription gives you a 30-day pack of Vitallure Glow at ₹1,099/month (saving ₹100 compared to the one-time ₹1,199 pack). You can pause, skip, or cancel anytime from your My Account dashboard.'
+  },
+  {
+    q: 'When will Vitallure Recover and Vitallure Calm launch?',
+    a: 'Vitallure Glow is our debut launch collection. Recover and Calm are currently in formulation development—you can register your email on their product pages to receive early launch access.'
+  },
+  {
+    q: 'Are Vitallure products intended to diagnose or cure medical conditions?',
+    a: 'No. Vitallure products are everyday nutritional and wellness concepts designed to complement a balanced diet and healthy lifestyle. They are not intended to diagnose, treat, cure, or prevent any disease. Consult a healthcare professional if pregnant, nursing, or under medical supervision.'
+  }
+];
+
+// --- CUSTOM SVG & 3D PACKAGING ARTWORK COMPONENTS ---
+
+const VitallureLogo = ({ light = false }) => (
+  <div className="flex items-center gap-2.5 select-none">
+    <div className={`w-8 h-8 rounded-full flex items-center justify-center border ${light ? 'border-[#C6A66B]/60 bg-white/10' : 'border-[#314B3B]/20 bg-[#314B3B]'} transition-transform duration-500 hover:rotate-12`}>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+        <path d="M12 2C12 2 5 8.5 5 14.5C5 18.366 8.13401 21.5 12 21.5C15.866 21.5 19 18.366 19 14.5C19 8.5 12 2 12 2Z" stroke="#C6A66B" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"/>
+        <path d="M12 7V18M12 12L15.5 9.5M12 14.5L8.5 12" stroke="#FAF8F2" strokeWidth="1.4" strokeLinecap="round"/>
+      </svg>
+    </div>
+    <div className="flex flex-col">
+      <span className={`font-serif tracking-[0.22em] text-lg md:text-xl font-semibold leading-none ${light ? 'text-[#FAF8F2]' : 'text-[#314B3B]'}`}>
+        VITALLURE
+      </span>
+      <span className={`text-[9px] tracking-[0.28em] uppercase mt-0.5 ${light ? 'text-[#C6A66B]' : 'text-[#314B3B]/60'}`}>
+        Botanical Wellness
+      </span>
+    </div>
+  </div>
+);
+
+/**
+ * Interactive 3D-Styled Vitallure Jelly Stick & Luxury Box Render
+ * Built with pure CSS 3D transforms + layered SVG botanicals so it loads instantaneously with zero external image failures.
+ */
+const JellyStick3DHero = ({ variant = 'glow', interactive = true }) => {
+  const [tilt, setTilt] = useState({ x: 0, y: 0 });
+
+  const palette = {
+    glow: {
+      boxBg: 'from-[#F7EAE5] via-[#EEDDD7] to-[#DFC4BA]',
+      stickBg: 'from-[#F5DDD5] via-[#E8C5B9] to-[#C6A66B]',
+      accent: '#C6A66B',
+      text: '#314B3B',
+      title: 'GLOW',
+      sub: 'AMLA • CENTELLA • HYDRATION',
+      jellyTint: 'rgba(238, 195, 180, 0.65)'
+    },
+    recover: {
+      boxBg: 'from-[#DCE4D1] via-[#B7C5A4] to-[#98AA82]',
+      stickBg: 'from-[#C8D4B8] via-[#A3B58D] to-[#314B3B]',
+      accent: '#314B3B',
+      text: '#1F3126',
+      title: 'RECOVER',
+      sub: 'ASHWAGANDHA • ELECTROLYTES',
+      jellyTint: 'rgba(183, 197, 164, 0.65)'
+    },
+    calm: {
+      boxBg: 'from-[#EFECE4] via-[#E2DDD0] to-[#CFC8B6]',
+      stickBg: 'from-[#EAE6DC] via-[#D4CEBE] to-[#8C7A5B]',
+      accent: '#8C7A5B',
+      text: '#314B3B',
+      title: 'CALM',
+      sub: 'BRAHMI • CHAMOMILE • BALANCE',
+      jellyTint: 'rgba(218, 210, 192, 0.65)'
+    }
+  }[variant] || {
+    boxBg: 'from-[#F7EAE5] via-[#EEDDD7] to-[#DFC4BA]',
+    stickBg: 'from-[#F5DDD5] via-[#E8C5B9] to-[#C6A66B]',
+    accent: '#C6A66B',
+    text: '#314B3B',
+    title: 'GLOW',
+    sub: 'AMLA • CENTELLA • HYDRATION',
+    jellyTint: 'rgba(238, 195, 180, 0.65)'
+  };
+
+  const handleMouseMove = (e) => {
+    if (!interactive) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width - 0.5) * 18;
+    const y = ((e.clientY - rect.top) / rect.height - 0.5) * -18;
+    setTilt({ x: y, y: x });
+  };
+
+  return (
+    <div
+      onMouseMove={handleMouseMove}
+      onMouseLeave={() => setTilt({ x: 0, y: 0 })}
+      className="relative w-full h-[420px] sm:h-[490px] flex items-center justify-center select-none cursor-grab active:cursor-grabbing"
+    >
+      {/* Ambient Botanical Halo */}
+      <div className="absolute w-72 h-72 sm:w-96 sm:h-96 rounded-full bg-gradient-to-tr from-[#B7C5A4]/35 via-[#EEDDD7]/45 to-[#C6A66B]/25 blur-3xl animate-pulse" />
+
+      {/* Floating Botanical Leaves & Amla Orbs */}
+      <svg className="absolute inset-0 w-full h-full pointer-events-none overflow-visible" viewBox="0 0 400 400">
+        {/* Amla Fruit Outline Left */}
+        <g className="animate-[floatSlow_7s_ease-in-out_infinite]" transform="translate(55, 95)">
+          <circle cx="24" cy="24" r="20" fill="#B7C5A4" fillOpacity="0.35" stroke="#314B3B" strokeOpacity="0.35" strokeWidth="1.2" />
+          <path d="M24 4C18 14 18 34 24 44M24 4C30 14 30 34 24 44M10 12C15 20 15 28 10 36M38 12C33 20 33 28 38 36" stroke="#314B3B" strokeOpacity="0.35" strokeWidth="1" fill="none"/>
+        </g>
+        {/* Botanical Leaf Right */}
+        <g className="animate-[floatSlow_8s_ease-in-out_infinite_1s]" transform="translate(305, 75) rotate(22)">
+          <path d="M25 5C42 22 42 52 25 70C8 52 8 22 25 5Z" fill="#314B3B" fillOpacity="0.14" stroke="#314B3B" strokeOpacity="0.4" strokeWidth="1.2"/>
+          <path d="M25 10V65" stroke="#314B3B" strokeOpacity="0.4" strokeWidth="1"/>
+        </g>
+        {/* Translucent Jelly Droplet */}
+        <g className="animate-[floatSlow_6s_ease-in-out_infinite_0.5s]" transform="translate(310, 275)">
+          <path d="M22 4C22 4 38 22 38 32C38 40.8366 30.8366 48 22 48C13.1634 48 6 40.8366 6 32C6 22 22 4 22 4Z" fill={palette.jellyTint} stroke="#C6A66B" strokeWidth="1.2"/>
+          <ellipse cx="16" cy="28" rx="3" ry="6" transform="rotate(-20 16 28)" fill="white" fillOpacity="0.65"/>
+        </g>
+        {/* Golden Particles */}
+        <circle cx="95" cy="295" r="3" fill="#C6A66B" fillOpacity="0.7" />
+        <circle cx="335" cy="185" r="2.5" fill="#C6A66B" fillOpacity="0.8" />
+        <circle cx="115" cy="60" r="2" fill="#314B3B" fillOpacity="0.4" />
+      </svg>
+
+      {/* 3D Packaging Assembly */}
+      <div
+        style={{
+          transform: `perspective(1000px) rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)`,
+          transition: 'transform 0.25s ease-out'
+        }}
+        className="relative flex items-center justify-center animate-[floatHero_6s_ease-in-out_infinite]"
+      >
+        {/* Luxury Outer Box */}
+        <div className={`relative w-44 sm:w-52 h-72 sm:h-80 rounded-2xl bg-gradient-to-br ${palette.boxBg} shadow-[0_30px_60px_-15px_rgba(49,75,59,0.28)] border border-white/70 p-5 flex flex-col justify-between overflow-hidden`}>
+          {/* Foil Gold Top Accent */}
+          <div className="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-[#C6A66B]/40 via-[#C6A66B] to-[#C6A66B]/40" />
+
+          {/* Subtle Botanical Arch Watermark */}
+          <div className="absolute -right-8 -bottom-8 w-40 h-40 rounded-full border border-[#314B3B]/10" />
+          <div className="absolute -right-4 -bottom-4 w-32 h-32 rounded-full border border-[#C6A66B]/25" />
+
+          <div className="text-center pt-2">
+            <p className="text-[9px] tracking-[0.32em] uppercase text-[#314B3B]/70 font-medium">VITALLURE</p>
+            <div className="w-6 h-[1px] bg-[#C6A66B] mx-auto my-2" />
+            <h3 className="font-serif text-2xl sm:text-3xl tracking-[0.14em] text-[#314B3B] font-semibold">
+              {palette.title}
+            </h3>
+            <p className="text-[8px] tracking-[0.2em] uppercase text-[#314B3B]/75 mt-1.5">
+              {palette.sub}
+            </p>
+          </div>
+
+          {/* Center Jelly Wave Emblem */}
+          <div className="my-auto flex flex-col items-center">
+            <div className="w-20 h-20 rounded-full bg-white/45 backdrop-blur-sm border border-white/80 flex items-center justify-center shadow-inner">
+              <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+                <path d="M18 4C18 4 8 14.5 8 22C8 27.5228 12.4772 32 18 32C23.5228 32 28 27.5228 28 22C28 14.5 18 4 18 4Z" fill={palette.jellyTint} stroke="#314B3B" strokeWidth="1.2"/>
+                <path d="M18 10V27M18 17L22.5 13.5M18 21L13.5 17.5" stroke="#314B3B" strokeWidth="1.1" strokeLinecap="round"/>
+              </svg>
+            </div>
+          </div>
+
+          <div className="text-center border-t border-[#314B3B]/10 pt-2.5">
+            <p className="text-[9px] tracking-[0.18em] uppercase text-[#314B3B] font-medium">
+              Vegetarian Jelly Sticks
+            </p>
+            <p className="text-[8px] text-[#314B3B]/60 mt-0.5">
+              30 Sticks • Daily Wellness Ritual
+            </p>
+          </div>
+        </div>
+
+        {/* Floating Foreground Single Jelly Stick */}
+        <div className={`-ml-8 mt-14 w-12 sm:w-14 h-64 sm:h-72 rounded-xl bg-gradient-to-b ${palette.stickBg} shadow-[0_25px_45px_-10px_rgba(49,75,59,0.35)] border border-white/80 flex flex-col justify-between items-center py-3 px-1.5 transform rotate-[9deg] hover:rotate-[4deg] transition-transform duration-500`}>
+          {/* Tear Notch Top */}
+          <div className="w-full flex items-center justify-between px-0.5 opacity-60">
+            <span className="w-1.5 h-1.5 border-t border-l border-[#314B3B]" />
+            <span className="text-[6px] tracking-widest uppercase text-[#314B3B] font-bold">TEAR</span>
+            <span className="w-1.5 h-1.5 border-t border-r border-[#314B3B]" />
+          </div>
+
+          {/* Vertical Brand Typography on Stick */}
+          <div className="my-auto -rotate-90 whitespace-nowrap text-center">
+            <span className="font-serif text-xs tracking-[0.28em] font-semibold text-[#314B3B] block">
+              VITALLURE
+            </span>
+            <span className="text-[7px] tracking-[0.25em] uppercase text-[#314B3B]/80 block">
+              {palette.title} JELLY
+            </span>
+          </div>
+
+          {/* Vegetarian Green Dot Mark */}
+          <div className="w-4 h-4 border border-[#314B3B] bg-white/80 flex items-center justify-center rounded-[2px]">
+            <div className="w-2 h-2 rounded-full bg-[#314B3B]" />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// --- MAIN APPLICATION ---
+export default function App() {
+  // Navigation & Routing State
+  const [currentPage, setCurrentPage] = useState('home');
+  const [selectedArticle, setSelectedArticle] = useState(null);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [searchModalOpen, setSearchModalOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [cartDrawerOpen, setCartDrawerOpen] = useState(false);
+
+  // Persistent Database-Simulated Store State (LocalStorage Synced)
+  const [products, setProducts] = useState(() => {
+    try {
+      const saved = localStorage.getItem('vitallure_products');
+      return saved ? JSON.parse(saved) : INITIAL_PRODUCTS;
+    } catch { return INITIAL_PRODUCTS; }
+  });
+
+  const [articles, setArticles] = useState(() => {
+    try {
+      const saved = localStorage.getItem('vitallure_articles');
+      return saved ? JSON.parse(saved) : INITIAL_ARTICLES;
+    } catch { return INITIAL_ARTICLES; }
+  });
+
+  const [cart, setCart] = useState(() => {
+    try {
+      const saved = localStorage.getItem('vitallure_cart');
+      return saved ? JSON.parse(saved) : [];
+    } catch { return []; }
+  });
+
+  const [wishlist, setWishlist] = useState(() => {
+    try {
+      const saved = localStorage.getItem('vitallure_wishlist');
+      return saved ? JSON.parse(saved) : [];
+    } catch { return []; }
+  });
+
+  const [user, setUser] = useState(() => {
+    try {
+      const saved = localStorage.getItem('vitallure_user');
+      return saved ? JSON.parse(saved) : null;
+    } catch { return null; }
+  });
+
+  const [orders, setOrders] = useState(() => {
+    try {
+      const saved = localStorage.getItem('vitallure_orders');
+      return saved ? JSON.parse(saved) : [];
+    } catch { return []; }
+  });
+
+  const [subscriptions, setSubscriptions] = useState(() => {
+    try {
+      const saved = localStorage.getItem('vitallure_subs');
+      return saved ? JSON.parse(saved) : [];
+    } catch { return []; }
+  });
+
+  const [coupons, setCoupons] = useState(() => {
+    try {
+      const saved = localStorage.getItem('vitallure_coupons');
+      return saved ? JSON.parse(saved) : INITIAL_COUPONS;
+    } catch { return INITIAL_COUPONS; }
+  });
+
+  const [newsletterSubs, setNewsletterSubs] = useState(() => {
+    try {
+      const saved = localStorage.getItem('vitallure_newsletter');
+      return saved ? JSON.parse(saved) : [];
+    } catch { return []; }
+  });
+
+  const [notifyRequests, setNotifyRequests] = useState(() => {
+    try {
+      const saved = localStorage.getItem('vitallure_notify');
+      return saved ? JSON.parse(saved) : [];
+    } catch { return []; }
+  });
+
+  const [enquiries, setEnquiries] = useState(() => {
+    try {
+      const saved = localStorage.getItem('vitallure_enquiries');
+      return saved ? JSON.parse(saved) : [];
+    } catch { return []; }
+  });
+
+  // Global Toast Notification (No alert() or confirm() used anywhere)
+  const [toast, setToast] = useState(null);
+  const showToast = (message, type = 'success') => {
+    setToast({ message, type });
+    setTimeout(() => setToast(null), 3800);
+  };
+
+  // Sync states to localStorage
+  useEffect(() => { localStorage.setItem('vitallure_products', JSON.stringify(products)); }, [products]);
+  useEffect(() => { localStorage.setItem('vitallure_articles', JSON.stringify(articles)); }, [articles]);
+  useEffect(() => { localStorage.setItem('vitallure_cart', JSON.stringify(cart)); }, [cart]);
+  useEffect(() => { localStorage.setItem('vitallure_wishlist', JSON.stringify(wishlist)); }, [wishlist]);
+  useEffect(() => { localStorage.setItem('vitallure_user', JSON.stringify(user)); }, [user]);
+  useEffect(() => { localStorage.setItem('vitallure_orders', JSON.stringify(orders)); }, [orders]);
+  useEffect(() => { localStorage.setItem('vitallure_subs', JSON.stringify(subscriptions)); }, [subscriptions]);
+  useEffect(() => { localStorage.setItem('vitallure_coupons', JSON.stringify(coupons)); }, [coupons]);
+  useEffect(() => { localStorage.setItem('vitallure_newsletter', JSON.stringify(newsletterSubs)); }, [newsletterSubs]);
+  useEffect(() => { localStorage.setItem('vitallure_notify', JSON.stringify(notifyRequests)); }, [notifyRequests]);
+  useEffect(() => { localStorage.setItem('vitallure_enquiries', JSON.stringify(enquiries)); }, [enquiries]);
+
+  // Smooth scroll top on page change
+  const navigateTo = (page, article = null) => {
+    if (article) setSelectedArticle(article);
+    setCurrentPage(page);
+    setMobileMenuOpen(false);
+    setSearchModalOpen(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  // --- CART OPERATIONS ---
+  const addToCart = (product, variant, quantity = 1, openDrawer = true) => {
+    if (product.status !== 'active') {
+      showToast(`${product.name} is coming soon! Register for early access.`, 'info');
+      return;
+    }
+    setCart(prev => {
+      const existingIndex = prev.findIndex(item => item.variantId === variant.id);
+      if (existingIndex > -1) {
+        const updated = [...prev];
+        updated[existingIndex].quantity += quantity;
+        return updated;
+      }
+      return [...prev, {
+        productId: product.id,
+        productName: product.name,
+        variantId: variant.id,
+        variantName: variant.name,
+        sticks: variant.sticks,
+        price: variant.price,
+        isSubscription: !!variant.isSubscription,
+        quantity
+      }];
+    });
+    showToast(`Added ${product.name} (${variant.name}) to your bag`);
+    if (openDrawer) setCartDrawerOpen(true);
+  };
+
+  const updateCartQty = (variantId, delta) => {
+    setCart(prev => prev.map(item => {
+      if (item.variantId === variantId) {
+        const nextQty = Math.max(0, item.quantity + delta);
+        return nextQty === 0 ? null : { ...item, quantity: nextQty };
+      }
+      return item;
+    }).filter(Boolean));
+  };
+
+  const removeFromCart = (variantId) => {
+    setCart(prev => prev.filter(item => item.variantId !== variantId));
+    showToast('Item removed from bag', 'info');
+  };
+
+  const toggleWishlist = (productId) => {
+    setWishlist(prev => {
+      const exists = prev.includes(productId);
+      showToast(exists ? 'Removed from saved rituals' : 'Saved to your wishlist');
+      return exists ? prev.filter(id => id !== productId) : [...prev, productId];
+    });
+  };
+
+  const cartCount = useMemo(() => cart.reduce((sum, item) => sum + item.quantity, 0), [cart]);
+  const cartSubtotal = useMemo(() => cart.reduce((sum, item) => sum + item.price * item.quantity, 0), [cart]);
+
+  // --- COUPON & CHECKOUT STATE ---
+  const [appliedCoupon, setAppliedCoupon] = useState(null);
+  const [couponInput, setCouponInput] = useState('');
+
+  const applyCouponCode = () => {
+    const found = coupons.find(c => c.active && c.code.toUpperCase() === couponInput.trim().toUpperCase());
+    if (!found) {
+      showToast('Invalid or inactive coupon code. Try GLOW10.', 'error');
+      return;
+    }
+    setAppliedCoupon(found);
+    showToast(`Coupon ${found.code} applied (${found.discountPercent}% off)!`);
+  };
+
+  const discountAmount = appliedCoupon ? Math.round((cartSubtotal * appliedCoupon.discountPercent) / 100) : 0;
+  const shippingFee = cartSubtotal >= 499 || cartSubtotal === 0 ? 0 : 60;
+  const finalTotal = Math.max(0, cartSubtotal - discountAmount + shippingFee);
+
+  // --- HELPER: GLOW PRODUCT REFERENCE ---
+  const glowProduct = products.find(p => p.slug === 'glow') || products[0];
+  const recoverProduct = products.find(p => p.slug === 'recover') || products[1];
+  const calmProduct = products.find(p => p.slug === 'calm') || products[2];
+
+  // --- REUSABLE NEWSLETTER FORM ---
+  const NewsletterSection = () => {
+    const [name, setName] = useState('');
+    const [email, setEmail] = useState('');
+    const [submitted, setSubmitted] = useState(false);
+
+    const handleSubscribe = (e) => {
+      e.preventDefault();
+      if (!email.trim() || !email.includes('@')) {
+        showToast('Please enter a valid email address.', 'error');
+        return;
+      }
+      setNewsletterSubs(prev => [{ id: Date.now(), name: name || 'Wellness Guest', email, date: new Date().toLocaleDateString('en-IN') }, ...prev]);
+      setSubmitted(true);
+      setName('');
+      setEmail('');
+      showToast('Welcome to the Vitallure Inner Circle!');
+    };
+
+    return (
+      <section className="py-20 px-4 sm:px-8 bg-[#314B3B] text-[#FAF8F2] relative overflow-hidden">
+        <div className="absolute -top-24 -right-24 w-80 h-80 rounded-full bg-[#C6A66B]/10 blur-3xl pointer-events-none" />
+        <div className="max-w-3xl mx-auto text-center relative z-10">
+          <span className="text-xs uppercase tracking-[0.28em] text-[#C6A66B] font-medium">
+            The Inner Circle
+          </span>
+          <h2 className="font-serif text-3xl sm:text-5xl mt-3 text-[#FAF8F2] leading-tight">
+            A Little More Wellness in Your Inbox.
+          </h2>
+          <p className="text-[#FAF8F2]/80 mt-4 text-sm sm:text-base max-w-xl mx-auto leading-relaxed">
+            Get wellness inspiration, botanical stories, product launch updates and exclusive Vitallure offers.
+          </p>
+
+          {submitted ? (
+            <div className="mt-8 p-6 rounded-2xl bg-white/10 border border-[#C6A66B]/40 max-w-md mx-auto">
+              <CheckCircle2 className="w-8 h-8 text-[#C6A66B] mx-auto mb-2" />
+              <p className="font-serif text-xl text-[#FAF8F2]">You’re on the list.</p>
+              <p className="text-xs text-[#FAF8F2]/75 mt-1">
+                Thank you for joining Vitallure. Watch your inbox for gentle wellness notes.
+              </p>
+            </div>
+          ) : (
+            <form onSubmit={handleSubscribe} className="mt-8 flex flex-col sm:flex-row gap-3 max-w-xl mx-auto">
+              <input
+                type="text"
+                placeholder="Your Name"
+                value={name}
+                onChange={e => setName(e.target.value)}
+                className="flex-1 px-5 py-3.5 rounded-full bg-white/10 border border-white/20 text-[#FAF8F2] placeholder-[#FAF8F2]/50 text-sm focus:outline-none focus:border-[#C6A66B]"
+              />
+              <input
+                type="email"
+                required
+                placeholder="Email Address"
+                value={email}
+                onChange={e => setEmail(e.target.value)}
+                className="flex-1 px-5 py-3.5 rounded-full bg-white/10 border border-white/20 text-[#FAF8F2] placeholder-[#FAF8F2]/50 text-sm focus:outline-none focus:border-[#C6A66B]"
+              />
+              <button
+                type="submit"
+                className="px-7 py-3.5 rounded-full bg-[#C6A66B] text-[#1D2D23] font-medium text-xs uppercase tracking-[0.18em] hover:bg-[#d5b77c] transition-all cursor-pointer shadow-lg"
+              >
+                Subscribe
+              </button>
+            </form>
+          )}
+        </div>
+      </section>
+    );
+  };
+
+  // --- COMING SOON PRODUCT PAGE COMPONENT ---
+  const ComingSoonProductView = ({ product }) => {
+    const [notifyEmail, setNotifyEmail] = useState('');
+    const [notified, setNotified] = useState(false);
+
+    const handleNotify = (e) => {
+      e.preventDefault();
+      if (!notifyEmail.includes('@')) {
+        showToast('Please enter a valid email address.', 'error');
+        return;
+      }
+      setNotifyRequests(prev => [{
+        id: Date.now(),
+        productName: product.name,
+        email: notifyEmail,
+        date: new Date().toLocaleDateString('en-IN')
+      }, ...prev]);
+      setNotified(true);
+      setNotifyEmail('');
+      showToast(`We will notify you when ${product.name} launches!`);
+    };
+
+    return (
+      <div className="pt-28 pb-20 px-4 sm:px-8 max-w-6xl mx-auto">
+        <button
+          onClick={() => navigateTo('shop')}
+          className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-[#314B3B]/70 hover:text-[#314B3B] mb-8 cursor-pointer"
+        >
+          ← Back to Collection
+        </button>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center bg-white rounded-3xl p-6 sm:p-12 shadow-sm border border-[#314B3B]/10">
+          <div className="bg-[#FAF8F2] rounded-2xl p-4">
+            <JellyStick3DHero variant={product.slug} />
+          </div>
+
+          <div>
+            <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#314B3B] text-[#FAF8F2] text-[10px] uppercase tracking-[0.22em]">
+              <Clock className="w-3 h-3 text-[#C6A66B]" /> Upcoming Collection • Coming Soon
+            </span>
+            <h1 className="font-serif text-4xl sm:text-5xl text-[#314B3B] mt-4">{product.name}</h1>
+            <p className="text-sm uppercase tracking-[0.18em] text-[#C6A66B] font-medium mt-1">
+              {product.category}
+            </p>
+            <p className="text-[#314B3B]/80 mt-5 leading-relaxed text-base">
+              {product.longDesc}
+            </p>
+
+            <div className="mt-7 space-y-3">
+              <h3 className="text-xs uppercase tracking-[0.2em] text-[#314B3B]/60 font-semibold">
+                Proposed Botanical Direction
+              </h3>
+              {product.botanicals.map((b, i) => (
+                <div key={i} className="p-4 rounded-2xl bg-[#FAF8F2] border border-[#314B3B]/10">
+                  <p className="font-serif text-lg text-[#314B3B]">{b.name}</p>
+                  <p className="text-xs text-[#314B3B]/75 mt-1">{b.role}</p>
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-8 p-6 rounded-2xl bg-[#FAF8F2] border border-[#C6A66B]/40">
+              <h4 className="font-serif text-xl text-[#314B3B]">Get Early Launch Access</h4>
+              <p className="text-xs text-[#314B3B]/70 mt-1">
+                {product.name} is currently in final formulation review and is not yet open for purchase. Register below to be notified the moment it launches.
+              </p>
+
+              {notified ? (
+                <div className="mt-4 flex items-center gap-2 text-sm text-[#314B3B] font-medium">
+                  <CheckCircle2 className="w-5 h-5 text-[#314B3B]" />
+                  <span>Priority launch notification confirmed!</span>
+                </div>
+              ) : (
+                <form onSubmit={handleNotify} className="mt-4 flex flex-col sm:flex-row gap-2.5">
+                  <input
+                    type="email"
+                    required
+                    value={notifyEmail}
+                    onChange={e => setNotifyEmail(e.target.value)}
+                    placeholder="Enter your email address"
+                    className="flex-1 px-4 py-3 rounded-full bg-white border border-[#314B3B]/20 text-sm focus:outline-none focus:border-[#314B3B]"
+                  />
+                  <button
+                    type="submit"
+                    className="px-6 py-3 rounded-full bg-[#314B3B] text-[#FAF8F2] text-xs uppercase tracking-[0.18em] font-medium hover:bg-[#23372b] transition-colors cursor-pointer"
+                  >
+                    Notify Me
+                  </button>
+                </form>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  // --- GLOW HERO PRODUCT DETAIL PAGE ---
+  const GlowProductDetailPage = () => {
+    const [selectedVariantId, setSelectedVariantId] = useState(glowProduct.variants[1]?.id || glowProduct.variants[0]?.id);
+    const [qty, setQty] = useState(1);
+    const [activeGalleryTab, setActiveGalleryTab] = useState('3d');
+    const [openFaq, setOpenFaq] = useState(0);
+    const [reviewName, setReviewName] = useState('');
+    const [reviewRating, setReviewRating] = useState(5);
+    const [reviewComment, setReviewComment] = useState('');
+
+    const currentVariant = glowProduct.variants.find(v => v.id === selectedVariantId) || glowProduct.variants[0];
+
+    const handleReviewSubmit = (e) => {
+      e.preventDefault();
+      if (!reviewName.trim() || !reviewComment.trim()) return;
+      const hasPurchased = orders.some(o => o.status !== 'Cancelled');
+      const newReview = {
+        id: Date.now(),
+        author: reviewName,
+        rating: reviewRating,
+        comment: reviewComment,
+        verified: hasPurchased,
+        date: new Date().toLocaleDateString('en-IN')
+      };
+      setProducts(prev => prev.map(p => p.id === glowProduct.id ? { ...p, reviews: [newReview, ...p.reviews] } : p));
+      setReviewName('');
+      setReviewComment('');
+      showToast('Thank you! Your review has been submitted.');
+    };
+
+    return (
+      <div className="pt-28 pb-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-8">
+          {/* Breadcrumbs */}
+          <div className="flex items-center gap-2 text-xs text-[#314B3B]/60 mb-8">
+            <button onClick={() => navigateTo('home')} className="hover:text-[#314B3B] cursor-pointer">Home</button>
+            <ChevronRight className="w-3.5 h-3.5" />
+            <button onClick={() => navigateTo('shop')} className="hover:text-[#314B3B] cursor-pointer">Shop</button>
+            <ChevronRight className="w-3.5 h-3.5" />
+            <span className="text-[#314B3B] font-medium">Vitallure Glow</span>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+            {/* Left Interactive Gallery */}
+            <div className="lg:col-span-6 space-y-4">
+              <div className="bg-white rounded-3xl border border-[#314B3B]/10 p-6 sm:p-10 shadow-sm relative overflow-hidden">
+                <div className="absolute top-5 left-5 z-10 flex gap-2">
+                  <span className="px-3.5 py-1 rounded-full bg-[#314B3B] text-[#FAF8F2] text-[10px] uppercase tracking-[0.2em]">
+                    Hero Launch Edition
+                  </span>
+                  <span className="px-3 py-1 rounded-full bg-[#B7C5A4]/40 text-[#314B3B] text-[10px] uppercase tracking-[0.2em] font-medium">
+                    100% Vegetarian
+                  </span>
+                </div>
+
+                {activeGalleryTab === '3d' && <JellyStick3DHero variant="glow" />}
+                {activeGalleryTab === 'ritual' && (
+                  <div className="h-[420px] sm:h-[490px] flex flex-col items-center justify-center text-center p-6 bg-gradient-to-br from-[#FAF8F2] to-[#EEDDD7]/50 rounded-2xl">
+                    <Sparkles className="w-12 h-12 text-[#C6A66B] mb-4" />
+                    <h3 className="font-serif text-3xl text-[#314B3B]">Tear. Enjoy. Glow.</h3>
+                    <p className="text-sm text-[#314B3B]/75 max-w-sm mt-3 leading-relaxed">
+                      Each sleek 15g vegetarian jelly stick delivers a refreshing botanical texture—zero water, zero pills, zero shaker bottles required.
+                    </p>
+                    <div className="grid grid-cols-3 gap-3 mt-8 w-full max-w-md">
+                      <div className="p-3 rounded-xl bg-white/80">
+                        <p className="font-serif text-lg text-[#314B3B]">01</p>
+                        <p className="text-[11px] text-[#314B3B]/70 mt-1">Tear Notch</p>
+                      </div>
+                      <div className="p-3 rounded-xl bg-white/80">
+                        <p className="font-serif text-lg text-[#314B3B]">02</p>
+                        <p className="text-[11px] text-[#314B3B]/70 mt-1">Consume Direct</p>
+                      </div>
+                      <div className="p-3 rounded-xl bg-white/80">
+                        <p className="font-serif text-lg text-[#314B3B]">03</p>
+                        <p className="text-[11px] text-[#314B3B]/70 mt-1">Daily Ritual</p>
+                      </div>
+                    </div>
+                  </div>
+                )}
+                {activeGalleryTab === 'botanicals' && (
+                  <div className="h-[420px] sm:h-[490px] flex flex-col justify-center p-6 bg-gradient-to-br from-[#314B3B] to-[#23372B] text-[#FAF8F2] rounded-2xl">
+                    <span className="text-[10px] uppercase tracking-[0.25em] text-[#C6A66B]">Proposed Formulation Direction</span>
+                    <h3 className="font-serif text-3xl mt-2">Botanical Harmony</h3>
+                    <div className="space-y-4 mt-6">
+                      {glowProduct.botanicals.map((b, idx) => (
+                        <div key={idx} className="p-4 rounded-2xl bg-white/10 border border-white/10">
+                          <p className="font-serif text-lg text-[#C6A66B]">{b.name}</p>
+                          <p className="text-xs text-[#FAF8F2]/80 mt-1">{b.role}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Gallery Selector Thumbnails */}
+              <div className="grid grid-cols-3 gap-3">
+                {[
+                  { id: '3d', label: '3D Packaging View' },
+                  { id: 'ritual', label: 'Jelly Stick Format' },
+                  { id: 'botanicals', label: 'Botanical Profile' }
+                ].map(tab => (
+                  <button
+                    key={tab.id}
+                    onClick={() => setActiveGalleryTab(tab.id)}
+                    className={`py-3 px-4 rounded-2xl text-xs font-medium border transition-all cursor-pointer ${
+                      activeGalleryTab === tab.id
+                        ? 'bg-[#314B3B] text-[#FAF8F2] border-[#314B3B]'
+                        : 'bg-white text-[#314B3B] border-[#314B3B]/15 hover:border-[#314B3B]/40'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Right Purchase & Pack Configuration */}
+            <div className="lg:col-span-6 space-y-6">
+              <div>
+                <p className="text-xs uppercase tracking-[0.25em] text-[#C6A66B] font-semibold">
+                  {glowProduct.category}
+                </p>
+                <div className="flex items-start justify-between gap-4 mt-1">
+                  <h1 className="font-serif text-4xl sm:text-5xl text-[#314B3B]">{glowProduct.name}</h1>
+                  <button
+                    onClick={() => toggleWishlist(glowProduct.id)}
+                    aria-label="Save to wishlist"
+                    className="p-3 rounded-full border border-[#314B3B]/15 bg-white hover:bg-[#EEDDD7]/40 transition-colors cursor-pointer"
+                  >
+                    <Heart className={`w-5 h-5 ${wishlist.includes(glowProduct.id) ? 'fill-[#C6A66B] text-[#C6A66B]' : 'text-[#314B3B]'}`} />
+                  </button>
+                </div>
+                <p className="text-[#314B3B]/75 mt-3 leading-relaxed">
+                  {glowProduct.longDesc}
+                </p>
+              </div>
+
+              {/* Pack Size & Subscription Selector */}
+              <div className="space-y-3 pt-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs uppercase tracking-[0.2em] font-semibold text-[#314B3B]">
+                    Select Your Ritual Pack
+                  </span>
+                  <span className="text-xs text-[#314B3B]/60">Free shipping above ₹499</span>
+                </div>
+
+                <div className="space-y-3">
+                  {glowProduct.variants.map(variant => {
+                    const isSelected = variant.id === selectedVariantId;
+                    return (
+                      <div
+                        key={variant.id}
+                        onClick={() => setSelectedVariantId(variant.id)}
+                        className={`p-4 sm:p-5 rounded-2xl border-2 transition-all cursor-pointer flex items-center justify-between ${
+                          isSelected
+                            ? 'border-[#314B3B] bg-white shadow-md'
+                            : 'border-[#314B3B]/12 bg-white/60 hover:border-[#314B3B]/35'
+                        }`}
+                      >
+                        <div className="flex items-start gap-3.5">
+                          <div className={`w-5 h-5 rounded-full border flex items-center justify-center mt-0.5 ${
+                            isSelected ? 'border-[#314B3B] bg-[#314B3B]' : 'border-[#314B3B]/30'
+                          }`}>
+                            {isSelected && <div className="w-2 h-2 rounded-full bg-[#FAF8F2]" />}
+                          </div>
+                          <div>
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="font-serif text-lg text-[#314B3B] font-medium">{variant.name}</span>
+                              <span className={`text-[10px] uppercase tracking-[0.15em] px-2.5 py-0.5 rounded-full font-semibold ${
+                                variant.isSubscription
+                                  ? 'bg-[#C6A66B]/25 text-[#314B3B]'
+                                  : 'bg-[#B7C5A4]/30 text-[#314B3B]'
+                              }`}>
+                                {variant.label}
+                              </span>
+                            </div>
+                            <p className="text-xs text-[#314B3B]/65 mt-1">
+                              {variant.sticks} {variant.sticks === 1 ? 'jelly stick' : 'jelly sticks'} • ₹{variant.perStick.toFixed(2)} per stick
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="text-right">
+                          <p className="font-serif text-2xl text-[#314B3B] font-semibold">₹{variant.price}</p>
+                          {variant.isSubscription && (
+                            <p className="text-[11px] text-[#314B3B]/60 line-through">₹1,199</p>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Quantity + Add to Cart + Buy Now */}
+              <div className="flex flex-col sm:flex-row gap-3 pt-2">
+                <div className="flex items-center justify-between sm:justify-center border border-[#314B3B]/20 bg-white rounded-full px-4 py-3 sm:w-36">
+                  <button
+                    onClick={() => setQty(q => Math.max(1, q - 1))}
+                    className="p-1 text-[#314B3B] hover:opacity-70 cursor-pointer"
+                  >
+                    <Minus className="w-4 h-4" />
+                  </button>
+                  <span className="font-medium text-sm px-4 text-[#314B3B]">{qty}</span>
+                  <button
+                    onClick={() => setQty(q => q + 1)}
+                    className="p-1 text-[#314B3B] hover:opacity-70 cursor-pointer"
+                  >
+                    <Plus className="w-4 h-4" />
+                  </button>
+                </div>
+
+                <button
+                  onClick={() => addToCart(glowProduct, currentVariant, qty, true)}
+                  className="flex-1 py-4 px-6 rounded-full bg-[#314B3B] text-[#FAF8F2] text-xs uppercase tracking-[0.2em] font-medium hover:bg-[#23372B] transition-all shadow-md cursor-pointer flex items-center justify-center gap-2"
+                >
+                  <ShoppingBag className="w-4 h-4 text-[#C6A66B]" />
+                  Add to Bag • ₹{currentVariant.price * qty}
+                </button>
+
+                <button
+                  onClick={() => {
+                    addToCart(glowProduct, currentVariant, qty, false);
+                    navigateTo('checkout');
+                  }}
+                  className="py-4 px-6 rounded-full border border-[#314B3B] text-[#314B3B] text-xs uppercase tracking-[0.2em] font-medium hover:bg-[#314B3B] hover:text-[#FAF8F2] transition-all cursor-pointer"
+                >
+                  Buy Now
+                </button>
+              </div>
+
+              {/* Trust Highlights */}
+              <div className="grid grid-cols-3 gap-3 pt-4 border-t border-[#314B3B]/10 text-center">
+                <div className="p-3 rounded-2xl bg-white/70">
+                  <Leaf className="w-4 h-4 text-[#314B3B] mx-auto mb-1" />
+                  <p className="text-[11px] font-medium text-[#314B3B]">100% Vegetarian</p>
+                </div>
+                <div className="p-3 rounded-2xl bg-white/70">
+                  <Sparkles className="w-4 h-4 text-[#C6A66B] mx-auto mb-1" />
+                  <p className="text-[11px] font-medium text-[#314B3B]">Indian Botanicals</p>
+                </div>
+                <div className="p-3 rounded-2xl bg-white/70">
+                  <Truck className="w-4 h-4 text-[#314B3B] mx-auto mb-1" />
+                  <p className="text-[11px] font-medium text-[#314B3B]">Pan-India Dispatch</p>
+                </div>
+              </div>
+
+              {/* Responsible Regulatory Transparency Notice */}
+              <div className="p-4 rounded-2xl bg-[#EEDDD7]/40 border border-[#C6A66B]/30 text-xs text-[#314B3B]/80 leading-relaxed">
+                <strong>Responsible Wellness Note:</strong> Vitallure Glow is a proposed everyday nutritional wellness concept inspired by Ayurvedic botanicals. Final FSSAI licensing, approved product label disclosures, and exact ingredient specifications will be displayed upon commercial batch release.
+              </div>
+            </div>
+          </div>
+
+          {/* Product FAQ Accordion */}
+          <div className="mt-20 max-w-3xl mx-auto">
+            <h2 className="font-serif text-3xl text-[#314B3B] text-center mb-8">Frequently Asked Questions</h2>
+            <div className="space-y-3">
+              {FAQS.slice(0, 4).map((item, idx) => (
+                <div key={idx} className="bg-white rounded-2xl border border-[#314B3B]/10 overflow-hidden">
+                  <button
+                    onClick={() => setOpenFaq(openFaq === idx ? -1 : idx)}
+                    className="w-full p-5 text-left flex items-center justify-between font-medium text-[#314B3B] cursor-pointer"
+                  >
+                    <span>{item.q}</span>
+                    <ChevronRight className={`w-4 h-4 transition-transform ${openFaq === idx ? 'rotate-90' : ''}`} />
+                  </button>
+                  {openFaq === idx && (
+                    <div className="px-5 pb-5 text-sm text-[#314B3B]/75 leading-relaxed border-t border-[#314B3B]/5 pt-3">
+                      {item.a}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Customer Reviews Section (No Fake Reviews - Genuine Empty State + Submission) */}
+          <div className="mt-20 max-w-4xl mx-auto bg-white rounded-3xl p-6 sm:p-10 border border-[#314B3B]/10">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#314B3B]/10">
+              <div>
+                <h2 className="font-serif text-3xl text-[#314B3B]">Community Experiences</h2>
+                <p className="text-xs text-[#314B3B]/65 mt-1">
+                  We publish only authentic customer reviews. Verified Buyer badges appear exclusively for confirmed orders.
+                </p>
+              </div>
+              <span className="text-xs uppercase tracking-[0.2em] px-3.5 py-1.5 rounded-full bg-[#FAF8F2] text-[#314B3B] border border-[#314B3B]/15">
+                {glowProduct.reviews.length} Verified Reviews
+              </span>
+            </div>
+
+            {glowProduct.reviews.length === 0 ? (
+              <div className="py-12 text-center">
+                <Star className="w-8 h-8 text-[#C6A66B]/60 mx-auto mb-3" />
+                <p className="font-serif text-xl text-[#314B3B]">No reviews yet for Vitallure Glow.</p>
+                <p className="text-xs text-[#314B3B]/65 mt-1 max-w-md mx-auto">
+                  As a newly introduced wellness ritual, we do not display fabricated testimonials. Be among the first to share your honest thoughts below!
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-4 my-6">
+                {glowProduct.reviews.map(r => (
+                  <div key={r.id} className="p-5 rounded-2xl bg-[#FAF8F2] border border-[#314B3B]/10">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <span className="font-medium text-sm text-[#314B3B]">{r.author}</span>
+                        {r.verified && (
+                          <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#314B3B] text-[#FAF8F2]">
+                            Verified Purchase
+                          </span>
+                        )}
+                      </div>
+                      <span className="text-xs text-[#314B3B]/50">{r.date}</span>
+                    </div>
+                    <div className="flex gap-1 my-2">
+                      {[...Array(r.rating)].map((_, i) => (
+                        <Star key={i} className="w-3.5 h-3.5 fill-[#C6A66B] text-[#C6A66B]" />
+                      ))}
+                    </div>
+                    <p className="text-sm text-[#314B3B]/80">{r.comment}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <form onSubmit={handleReviewSubmit} className="mt-6 pt-6 border-t border-[#314B3B]/10 space-y-4">
+              <h3 className="font-serif text-xl text-[#314B3B]">Share Your Thoughts</h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <input
+                  type="text"
+                  required
+                  placeholder="Your Name"
+                  value={reviewName}
+                  onChange={e => setReviewName(e.target.value)}
+                  className="px-4 py-3 rounded-xl bg-[#FAF8F2] border border-[#314B3B]/15 text-sm focus:outline-none focus:border-[#314B3B]"
+                />
+                <div className="flex items-center gap-2 px-4 py-3 rounded-xl bg-[#FAF8F2] border border-[#314B3B]/15">
+                  <span className="text-xs text-[#314B3B]/70">Rating:</span>
+                  {[1, 2, 3, 4, 5].map(num => (
+                    <button
+                      type="button"
+                      key={num}
+                      onClick={() => setReviewRating(num)}
+                      className="cursor-pointer"
+                    >
+                      <Star className={`w-4 h-4 ${num <= reviewRating ? 'fill-[#C6A66B] text-[#C6A66B]' : 'text-[#314B3B]/25'}`} />
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <textarea
+                rows="3"
+                required
+                placeholder="Write your honest impression of Vitallure Glow..."
+                value={reviewComment}
+                onChange={e => setReviewComment(e.target.value)}
+                className="w-full px-4 py-3 rounded-xl bg-[#FAF8F2] border border-[#314B3B]/15 text-sm focus:outline-none focus:border-[#314B3B]"
+              />
+              <button
+                type="submit"
+                className="px-6 py-3 rounded-full bg-[#314B3B] text-[#FAF8F2] text-xs uppercase tracking-[0.18em] font-medium hover:bg-[#23372B] cursor-pointer"
+              >
+                Submit Review
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  // --- MULTI-STEP CHECKOUT PAGE (RAZORPAY TEST-MODE ARCHITECTURE) ---
+  const CheckoutPage = () => {
+    const [step, setStep] = useState(1);
+    const [customerInfo, setCustomerInfo] = useState({
+      name: user?.name || '',
+      email: user?.email || '',
+      phone: user?.phone || ''
+    });
+    const [address, setAddress] = useState({
+      line1: '',
+      city: 'Bengaluru',
+      state: 'Karnataka',
+      pincode: ''
+    });
+    const [paymentMethod, setPaymentMethod] = useState('upi');
+    const [razorpayModalOpen, setRazorpayModalOpen] = useState(false);
+    const [verifyingPayment, setVerifyingPayment] = useState(false);
+    const [confirmedOrder, setConfirmedOrder] = useState(null);
+
+    if (cart.length === 0 && !confirmedOrder) {
+      return (
+        <div className="pt-36 pb-24 px-4 text-center max-w-md mx-auto">
+          <ShoppingBag className="w-12 h-12 text-[#314B3B]/40 mx-auto mb-4" />
+          <h2 className="font-serif text-3xl text-[#314B3B]">Your Bag is Empty</h2>
+          <p className="text-sm text-[#314B3B]/70 mt-2">
+            Explore Vitallure Glow to begin your everyday botanical wellness ritual.
+          </p>
+          <button
+            onClick={() => navigateTo('glow')}
+            className="mt-6 px-8 py-3.5 rounded-full bg-[#314B3B] text-[#FAF8F2] text-xs uppercase tracking-[0.2em] cursor-pointer"
+          >
+            Shop Vitallure Glow
+          </button>
+        </div>
+      );
+    }
+
+    // Verified Razorpay Test-Mode Completion Handler
+    const handleVerifiedRazorpayPayment = (razorpayPaymentId) => {
+      setVerifyingPayment(true);
+      setTimeout(() => {
+        const newOrderId = `VIT-${Math.floor(100000 + Math.random() * 900000)}`;
+        const orderRecord = {
+          id: newOrderId,
+          date: new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }),
+          customer: customerInfo,
+          address,
+          items: [...cart],
+          subtotal: cartSubtotal,
+          discount: discountAmount,
+          shipping: shippingFee,
+          total: finalTotal,
+          paymentMethod: paymentMethod.toUpperCase(),
+          paymentId: razorpayPaymentId,
+          paymentStatus: 'Verified (Razorpay Test Mode)',
+          status: 'Confirmed'
+        };
+
+        setOrders(prev => [orderRecord, ...prev]);
+
+        // Create active subscription record if any cart item is a subscription
+        const subItems = cart.filter(i => i.isSubscription);
+        if (subItems.length > 0) {
+          const nextDate = new Date();
+          nextDate.setDate(nextDate.getDate() + 30);
+          const newSub = {
+            id: `SUB-${Math.floor(10000 + Math.random() * 90000)}`,
+            productName: subItems[0].productName,
+            plan: subItems[0].variantName,
+            price: subItems[0].price,
+            status: 'Active',
+            nextBillingDate: nextDate.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }),
+            address: `${address.line1}, ${address.city} - ${address.pincode}`
+          };
+          setSubscriptions(prev => [newSub, ...prev]);
+        }
+
+        // Decrement Inventory
+        setProducts(prev => prev.map(p => {
+          const orderedQty = cart.filter(c => c.productId === p.id).reduce((s, c) => s + c.quantity, 0);
+          return orderedQty > 0 ? { ...p, inventory: Math.max(0, p.inventory - orderedQty) } : p;
+        }));
+
+        setCart([]);
+        setAppliedCoupon(null);
+        setVerifyingPayment(false);
+        setRazorpayModalOpen(false);
+        setConfirmedOrder(orderRecord);
+        showToast('Payment verified & order confirmed!');
+      }, 1200);
+    };
+
+    if (confirmedOrder) {
+      return (
+        <div className="pt-32 pb-24 px-4 max-w-2xl mx-auto">
+          <div className="bg-white rounded-3xl p-8 sm:p-12 border border-[#314B3B]/15 shadow-sm text-center">
+            <div className="w-16 h-16 rounded-full bg-[#314B3B] text-[#C6A66B] flex items-center justify-center mx-auto mb-5">
+              <Check className="w-8 h-8" />
+            </div>
+            <span className="text-xs uppercase tracking-[0.25em] text-[#C6A66B] font-semibold">
+              Order Confirmed
+            </span>
+            <h1 className="font-serif text-3xl sm:text-4xl text-[#314B3B] mt-2">
+              Thank You, {confirmedOrder.customer.name}.
+            </h1>
+            <p className="text-sm text-[#314B3B]/75 mt-2">
+              Your Vitallure wellness ritual is being prepared. Order ID: <strong>{confirmedOrder.id}</strong>
+            </p>
+
+            <div className="mt-8 p-6 rounded-2xl bg-[#FAF8F2] text-left space-y-3 text-xs text-[#314B3B]">
+              <div className="flex justify-between">
+                <span className="text-[#314B3B]/60">Payment Verification ID:</span>
+                <span className="font-mono font-medium">{confirmedOrder.paymentId}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-[#314B3B]/60">Delivery Destination:</span>
+                <span>{confirmedOrder.address.line1}, {confirmedOrder.address.city} ({confirmedOrder.address.pincode})</span>
+              </div>
+              <div className="flex justify-between pt-2 border-t border-[#314B3B]/10 font-semibold text-sm">
+                <span>Total Paid:</span>
+                <span>₹{confirmedOrder.total}</span>
+              </div>
+            </div>
+
+            <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
+              <button
+                onClick={() => navigateTo('tracking')}
+                className="px-7 py-3.5 rounded-full bg-[#314B3B] text-[#FAF8F2] text-xs uppercase tracking-[0.18em] cursor-pointer"
+              >
+                Track Order
+              </button>
+              <button
+                onClick={() => navigateTo('home')}
+                className="px-7 py-3.5 rounded-full border border-[#314B3B] text-[#314B3B] text-xs uppercase tracking-[0.18em] cursor-pointer"
+              >
+                Continue Exploring
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    return (
+      <div className="pt-28 pb-24 px-4 sm:px-8 max-w-6xl mx-auto">
+        <h1 className="font-serif text-3xl sm:text-4xl text-[#314B3B] mb-8">Secure Checkout</h1>
+
+        {/* Step Indicator */}
+        <div className="grid grid-cols-4 gap-2 mb-10 max-w-2xl">
+          {[
+            { num: 1, label: 'Customer' },
+            { num: 2, label: 'Delivery' },
+            { num: 3, label: 'Summary' },
+            { num: 4, label: 'Payment' }
+          ].map(s => (
+            <div key={s.num} className="flex flex-col">
+              <div className={`h-1.5 rounded-full mb-2 ${step >= s.num ? 'bg-[#314B3B]' : 'bg-[#314B3B]/15'}`} />
+              <span className={`text-[11px] uppercase tracking-wider ${step >= s.num ? 'text-[#314B3B] font-semibold' : 'text-[#314B3B]/45'}`}>
+                0{s.num}. {s.label}
+              </span>
+            </div>
+          ))}
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
+          <div className="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-8 border border-[#314B3B]/10">
+            {step === 1 && (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  setStep(2);
+                }}
+                className="space-y-4"
+              >
+                <h2 className="font-serif text-2xl text-[#314B3B]">Step 1: Customer Information</h2>
+                <p className="text-xs text-[#314B3B]/65">Checkout as a guest or continue with your Vitallure account.</p>
+                <div>
+                  <label className="block text-xs uppercase tracking-wider text-[#314B3B]/70 mb-1.5">Full Name</label>
+                  <input
+                    type="text"
+                    required
+                    value={customerInfo.name}
+                    onChange={e => setCustomerInfo({ ...customerInfo, name: e.target.value })}
+                    placeholder="Aanya Sharma"
+                    className="w-full px-4 py-3 rounded-xl bg-[#FAF8F2] border border-[#314B3B]/15 text-sm"
+                  />
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs uppercase tracking-wider text-[#314B3B]/70 mb-1.5">Email Address</label>
+                    <input
+                      type="email"
+                      required
+                      value={customerInfo.email}
+                      onChange={e => setCustomerInfo({ ...customerInfo, email: e.target.value })}
+                      placeholder="aanya@example.com"
+                      className="w-full px-4 py-3 rounded-xl bg-[#FAF8F2] border border-[#314B3B]/15 text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs uppercase tracking-wider text-[#314B3B]/70 mb-1.5">Indian Mobile (+91)</label>
+                    <input
+                      type="tel"
+                      required
+                      value={customerInfo.phone}
+                      onChange={e => setCustomerInfo({ ...customerInfo, phone: e.target.value })}
+                      placeholder="98765 43210"
+                      className="w-full px-4 py-3 rounded-xl bg-[#FAF8F2] border border-[#314B3B]/15 text-sm"
+                    />
+                  </div>
+                </div>
+                <button
+                  type="submit"
+                  className="mt-4 px-8 py-3.5 rounded-full bg-[#314B3B] text-[#FAF8F2] text-xs uppercase tracking-[0.2em] cursor-pointer"
+                >
+                  Continue to Delivery →
+                </button>
+              </form>
+            )}
+
+            {step === 2 && (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  setStep(3);
+                }}
+                className="space-y-4"
+              >
+                <h2 className="font-serif text-2xl text-[#314B3B]">Step 2: Delivery Address</h2>
+                <div>
+                  <label className="block text-xs uppercase tracking-wider text-[#314B3B]/70 mb-1.5">Street Address / Apartment</label>
+                  <input
+                    type="text"
+                    required
+                    value={address.line1}
+                    onChange={e => setAddress({ ...address, line1: e.target.value })}
+                    placeholder="Flat 402, Palm Grove Residency, Indiranagar"
+                    className="w-full px-4 py-3 rounded-xl bg-[#FAF8F2] border border-[#314B3B]/15 text-sm"
+                  />
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div>
+                    <label className="block text-xs uppercase tracking-wider text-[#314B3B]/70 mb-1.5">City</label>
+                    <input
+                      type="text"
+                      required
+                      value={address.city}
+                      onChange={e => setAddress({ ...address, city: e.target.value })}
+                      className="w-full px-4 py-3 rounded-xl bg-[#FAF8F2] border border-[#314B3B]/15 text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs uppercase tracking-wider text-[#314B3B]/70 mb-1.5">State</label>
+                    <select
+                      value={address.state}
+                      onChange={e => setAddress({ ...address, state: e.target.value })}
+                      className="w-full px-4 py-3 rounded-xl bg-[#FAF8F2] border border-[#314B3B]/15 text-sm"
+                    >
+                      <option>Karnataka</option>
+                      <option>Maharashtra</option>
+                      <option>Delhi NCR</option>
+                      <option>Uttar Pradesh</option>
+                      <option>Tamil Nadu</option>
+                      <option>Telangana</option>
+                      <option>Gujarat</option>
+                      <option>West Bengal</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs uppercase tracking-wider text-[#314B3B]/70 mb-1.5">PIN Code</label>
+                    <input
+                      type="text"
+                      required
+                      maxLength="6"
+                      value={address.pincode}
+                      onChange={e => setAddress({ ...address, pincode: e.target.value })}
+                      placeholder="560038"
+                      className="w-full px-4 py-3 rounded-xl bg-[#FAF8F2] border border-[#314B3B]/15 text-sm"
+                    />
+                  </div>
+                </div>
+                <div className="flex gap-3 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setStep(1)}
+                    className="px-6 py-3.5 rounded-full border border-[#314B3B]/25 text-xs uppercase tracking-[0.18em] cursor-pointer"
+                  >
+                    ← Back
+                  </button>
+                  <button
+                    type="submit"
+                    className="px-8 py-3.5 rounded-full bg-[#314B3B] text-[#FAF8F2] text-xs uppercase tracking-[0.2em] cursor-pointer"
+                  >
+                    Review Summary →
+                  </button>
+                </div>
+              </form>
+            )}
+
+            {step === 3 && (
+              <div className="space-y-5">
+                <h2 className="font-serif text-2xl text-[#314B3B]">Step 3: Review Your Ritual</h2>
+                <div className="p-4 rounded-2xl bg-[#FAF8F2] text-xs space-y-1.5">
+                  <p><strong>Deliver to:</strong> {customerInfo.name} ({customerInfo.phone})</p>
+                  <p>{address.line1}, {address.city}, {address.state} - {address.pincode}</p>
+                </div>
+                <div className="divide-y divide-[#314B3B]/10">
+                  {cart.map(item => (
+                    <div key={item.variantId} className="py-3 flex justify-between items-center text-sm">
+                      <div>
+                        <p className="font-medium text-[#314B3B]">{item.productName} — {item.variantName}</p>
+                        <p className="text-xs text-[#314B3B]/60">Qty: {item.quantity}</p>
+                      </div>
+                      <span className="font-semibold text-[#314B3B]">₹{item.price * item.quantity}</span>
+                    </div>
+                  ))}
+                </div>
+                <div className="flex gap-3 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setStep(2)}
+                    className="px-6 py-3.5 rounded-full border border-[#314B3B]/25 text-xs uppercase tracking-[0.18em] cursor-pointer"
+                  >
+                    ← Back
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setStep(4)}
+                    className="px-8 py-3.5 rounded-full bg-[#314B3B] text-[#FAF8F2] text-xs uppercase tracking-[0.2em] cursor-pointer"
+                  >
+                    Proceed to Payment →
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {step === 4 && (
+              <div className="space-y-5">
+                <div className="flex items-center justify-between">
+                  <h2 className="font-serif text-2xl text-[#314B3B]">Step 4: Razorpay Payment Gateway</h2>
+                  <span className="text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#C6A66B]/20 text-[#314B3B] font-semibold">
+                    Test Mode Ready
+                  </span>
+                </div>
+                <p className="text-xs text-[#314B3B]/70">
+                  Select your preferred Indian payment method. Orders are only confirmed after verified Razorpay gateway authorization.
+                </p>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {[
+                    { id: 'upi', label: 'UPI (GPay, PhonePe, Paytm, BHIM)' },
+                    { id: 'card', label: 'Credit / Debit Cards (RuPay, Visa, MC)' },
+                    { id: 'netbanking', label: 'Net Banking (All Indian Banks)' },
+                    { id: 'wallet', label: 'Supported Indian Wallets' }
+                  ].map(pm => (
+                    <button
+                      type="button"
+                      key={pm.id}
+                      onClick={() => setPaymentMethod(pm.id)}
+                      className={`p-4 rounded-2xl border text-left text-xs font-medium transition-all cursor-pointer ${
+                        paymentMethod === pm.id
+                          ? 'border-[#314B3B] bg-[#314B3B] text-[#FAF8F2]'
+                          : 'border-[#314B3B]/15 bg-[#FAF8F2] text-[#314B3B]'
+                      }`}
+                    >
+                      {pm.label}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="flex gap-3 pt-3">
+                  <button
+                    type="button"
+                    onClick={() => setStep(3)}
+                    className="px-6 py-3.5 rounded-full border border-[#314B3B]/25 text-xs uppercase tracking-[0.18em] cursor-pointer"
+                  >
+                    ← Back
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setRazorpayModalOpen(true)}
+                    className="flex-1 py-4 px-6 rounded-full bg-[#314B3B] text-[#FAF8F2] text-xs uppercase tracking-[0.2em] font-semibold hover:bg-[#23372B] shadow-lg cursor-pointer flex items-center justify-center gap-2"
+                  >
+                    <Lock className="w-4 h-4 text-[#C6A66B]" />
+                    Open Razorpay Checkout • ₹{finalTotal}
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Right Order Summary Card */}
+          <div className="lg:col-span-5 bg-white rounded-3xl p-6 sm:p-8 border border-[#314B3B]/10 h-fit space-y-5">
+            <h3 className="font-serif text-2xl text-[#314B3B]">Order Summary</h3>
+            <div className="space-y-3">
+              {cart.map(item => (
+                <div key={item.variantId} className="flex justify-between text-sm">
+                  <span className="text-[#314B3B]/80">{item.productName} ({item.variantName}) × {item.quantity}</span>
+                  <span className="font-medium text-[#314B3B]">₹{item.price * item.quantity}</span>
+                </div>
+              ))}
+            </div>
+
+            {/* Coupon Input */}
+            <div className="flex gap-2 pt-2">
+              <input
+                type="text"
+                placeholder="Coupon code (e.g. GLOW10)"
+                value={couponInput}
+                onChange={e => setCouponInput(e.target.value)}
+                className="flex-1 px-4 py-2.5 rounded-full bg-[#FAF8F2] border border-[#314B3B]/15 text-xs uppercase"
+              />
+              <button
+                type="button"
+                onClick={applyCouponCode}
+                className="px-5 py-2.5 rounded-full bg-[#314B3B] text-[#FAF8F2] text-xs uppercase tracking-wider cursor-pointer"
+              >
+                Apply
+              </button>
+            </div>
+
+            <div className="border-t border-[#314B3B]/10 pt-4 space-y-2 text-sm">
+              <div className="flex justify-between text-[#314B3B]/70">
+                <span>Subtotal</span>
+                <span>₹{cartSubtotal}</span>
+              </div>
+              {discountAmount > 0 && (
+                <div className="flex justify-between text-[#314B3B] font-medium">
+                  <span>Discount ({appliedCoupon.code})</span>
+                  <span>-₹{discountAmount}</span>
+                </div>
+              )}
+              <div className="flex justify-between text-[#314B3B]/70">
+                <span>Shipping</span>
+                <span>{shippingFee === 0 ? 'FREE' : `₹${shippingFee}`}</span>
+              </div>
+              <div className="flex justify-between font-serif text-xl text-[#314B3B] pt-2 border-t border-[#314B3B]/10">
+                <span>Total Payable</span>
+                <span>₹{finalTotal}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Simulated Razorpay Test-Mode Gateway Modal (Requires explicit user verification or cancellation) */}
+        {razorpayModalOpen && (
+          <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+            <div className="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-[#314B3B]/15">
+              <div className="bg-[#314B3B] text-[#FAF8F2] p-5 flex items-center justify-between">
+                <div>
+                  <p className="text-[10px] uppercase tracking-[0.22em] text-[#C6A66B]">Razorpay Test Environment</p>
+                  <h4 className="font-serif text-xl mt-0.5">VITALLURE WELLNESS</h4>
+                </div>
+                <button onClick={() => setRazorpayModalOpen(false)} className="text-white/70 hover:text-white cursor-pointer">
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+              <div className="p-6 space-y-5">
+                <div className="flex justify-between items-center p-4 rounded-2xl bg-[#FAF8F2]">
+                  <span className="text-xs text-[#314B3B]/70">Amount to Verify ({paymentMethod.toUpperCase()})</span>
+                  <span className="font-serif text-2xl font-bold text-[#314B3B]">₹{finalTotal}</span>
+                </div>
+
+                <p className="text-xs text-[#314B3B]/75 leading-relaxed">
+                  In production, Razorpay verifies cryptographic signature webhooks server-side before creating a confirmed order. Choose an outcome below to test payment verification handling:
+                </p>
+
+                {verifyingPayment ? (
+                  <div className="py-6 text-center">
+                    <RefreshCw className="w-7 h-7 text-[#314B3B] animate-spin mx-auto mb-2" />
+                    <p className="text-xs uppercase tracking-widest text-[#314B3B]">Verifying Payment Signature...</p>
+                  </div>
+                ) : (
+                  <div className="space-y-2.5">
+                    <button
+                      onClick={() => handleVerifiedRazorpayPayment(`pay_test_${Date.now()}`)}
+                      className="w-full py-3.5 rounded-full bg-[#314B3B] text-[#FAF8F2] text-xs uppercase tracking-[0.18em] font-semibold hover:bg-[#23372B] cursor-pointer"
+                    >
+                      Authorize & Verify Test Payment
+                    </button>
+                    <button
+                      onClick={() => {
+                        setRazorpayModalOpen(false);
+                        showToast('Payment cancelled or failed verification. No order was created.', 'error');
+                      }}
+                      className="w-full py-3 rounded-full border border-red-300 text-red-700 text-xs uppercase tracking-[0.18em] hover:bg-red-50 cursor-pointer"
+                    >
+                      Simulate Failed / Cancelled Payment
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  // --- CUSTOMER ACCOUNT & SUBSCRIPTION PORTAL ---
+  const AccountPage = () => {
+    const [authMode, setAuthMode] = useState('login');
+    const [email, setEmail] = useState('');
+    const [name, setName] = useState('');
+    const [password, setPassword] = useState('');
+    const [resetSent, setResetSent] = useState(false);
+
+    const handleAuth = (e) => {
+      e.preventDefault();
+      if (authMode === 'reset') {
+        setResetSent(true);
+        showToast('Password reset link sent to your email.');
+        return;
+      }
+      const isAdminEmail = email.toLowerCase().includes('admin');
+      setUser({
+        name: name || email.split('@')[0],
+        email,
+        role: isAdminEmail ? 'admin' : 'customer',
+        phone: '+91 98765 43210'
+      });
+      showToast(`Welcome back, ${name || email.split('@')[0]}!`);
+    };
+
+    const toggleSubscriptionStatus = (subId) => {
+      setSubscriptions(prev => prev.map(s => {
+        if (s.id === subId) {
+          const nextStatus = s.status === 'Active' ? 'Paused' : 'Active';
+          showToast(`Subscription ${s.id} is now ${nextStatus}.`);
+          return { ...s, status: nextStatus };
+        }
+        return s;
+      }));
+    };
+
+    const cancelSubscription = (subId) => {
+      setSubscriptions(prev => prev.map(s => s.id === subId ? { ...s, status: 'Cancelled' } : s));
+      showToast(`Subscription ${subId} has been cancelled.`, 'info');
+    };
+
+    if (!user) {
+      return (
+        <div className="pt-32 pb-24 px-4 max-w-md mx-auto">
+          <div className="bg-white rounded-3xl p-8 border border-[#314B3B]/12 shadow-sm">
+            <div className="text-center mb-6">
+              <span className="text-[10px] uppercase tracking-[0.25em] text-[#C6A66B] font-semibold">
+                Vitallure Member Portal
+              </span>
+              <h1 className="font-serif text-3xl text-[#314B3B] mt-1">
+                {authMode === 'login' ? 'Welcome Back' : authMode === 'signup' ? 'Create Account' : 'Reset Password'}
+              </h1>
+            </div>
+
+            {resetSent && authMode === 'reset' ? (
+              <div className="p-4 rounded-2xl bg-[#FAF8F2] text-center text-xs text-[#314B3B] space-y-3">
+                <p>If an account exists for <strong>{email}</strong>, password reset instructions have been dispatched.</p>
+                <button onClick={() => { setAuthMode('login'); setResetSent(false); }} className="underline font-medium cursor-pointer">
+                  Return to Sign In
+                </button>
+              </div>
+            ) : (
+              <form onSubmit={handleAuth} className="space-y-4">
+                {authMode === 'signup' && (
+                  <input
+                    type="text"
+                    required
+                    placeholder="Full Name"
+                    value={name}
+                    onChange={e => setName(e.target.value)}
+                    className="w-full px-4 py-3 rounded-xl bg-[#FAF8F2] border border-[#314B3B]/15 text-sm"
+                  />
+                )}
+                <input
+                  type="email"
+                  required
+                  placeholder="Email Address (use 'admin@vitallure.in' for Admin access)"
+                  value={email}
+                  onChange={e => setEmail(e.target.value)}
+                  className="w-full px-4 py-3 rounded-xl bg-[#FAF8F2] border border-[#314B3B]/15 text-sm"
+                />
+                {authMode !== 'reset' && (
+                  <input
+                    type="password"
+                    required
+                    placeholder="Password"
+                    value={password}
+                    onChange={e => setPassword(e.target.value)}
+                    className="w-full px-4 py-3 rounded-xl bg-[#FAF8F2] border border-[#314B3B]/15 text-sm"
+                  />
+                )}
+                <button
+                  type="submit"
+                  className="w-full py-3.5 rounded-full bg-[#314B3B] text-[#FAF8F2] text-xs uppercase tracking-[0.2em] font-medium hover:bg-[#23372B] cursor-pointer"
+                >
+                  {authMode === 'login' ? 'Sign In' : authMode === 'signup' ? 'Create Account' : 'Send Reset Link'}
+                </button>
+              </form>
+            )}
+
+            <div className="mt-6 pt-5 border-t border-[#314B3B]/10 flex flex-col gap-2 text-center text-xs text-[#314B3B]/70">
+              {authMode === 'login' ? (
+                <>
+                  <button onClick={() => setAuthMode('signup')} className="hover:text-[#314B3B] cursor-pointer">
+                    New to Vitallure? <strong>Create an account</strong>
+                  </button>
+                  <button onClick={() => setAuthMode('reset')} className="hover:text-[#314B3B] cursor-pointer">
+                    Forgot password?
+                  </button>
+                </>
+              ) : (
+                <button onClick={() => setAuthMode('login')} className="hover:text-[#314B3B] cursor-pointer">
+                  Already have an account? <strong>Sign In</strong>
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    return (
+      <div className="pt-28 pb-24 px-4 sm:px-8 max-w-6xl mx-auto space-y-10">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 sm:p-8 rounded-3xl border border-[#314B3B]/10">
+          <div>
+            <span className="text-[10px] uppercase tracking-[0.25em] text-[#C6A66B] font-semibold">
+              {user.role === 'admin' ? 'Administrator Account' : 'Vitallure Member'}
+            </span>
+            <h1 className="font-serif text-3xl text-[#314B3B] mt-1">Hello, {user.name}</h1>
+            <p className="text-xs text-[#314B3B]/65 mt-0.5">{user.email}</p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            {user.role === 'admin' && (
+              <button
+                onClick={() => navigateTo('admin')}
+                className="px-6 py-3 rounded-full bg-[#C6A66B] text-[#1D2D23] text-xs uppercase tracking-[0.18em] font-semibold cursor-pointer"
+              >
+                Open Admin Dashboard
+              </button>
+            )}
+            <button
+              onClick={() => {
+                setUser(null);
+                showToast('Signed out securely.', 'info');
+              }}
+              className="px-6 py-3 rounded-full border border-[#314B3B]/25 text-xs uppercase tracking-[0.18em] cursor-pointer"
+            >
+              Sign Out
+            </button>
+          </div>
+        </div>
+
+        {/* Active Subscriptions Management */}
+        <div className="bg-white p-6 sm:p-8 rounded-3xl border border-[#314B3B]/10">
+          <h2 className="font-serif text-2xl text-[#314B3B] mb-4">Your Monthly Ritual Subscriptions</h2>
+          {subscriptions.length === 0 ? (
+            <p className="text-sm text-[#314B3B]/65">
+              You do not have any active recurring subscriptions yet. Subscribe to Vitallure Glow (30-Day Pack) to save ₹100 every month.
+            </p>
+          ) : (
+            <div className="space-y-4">
+              {subscriptions.map(sub => (
+                <div key={sub.id} className="p-5 rounded-2xl bg-[#FAF8F2] border border-[#314B3B]/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div>
+                    <div className="flex items-center gap-2.5">
+                      <span className="font-serif text-lg text-[#314B3B]">{sub.productName} — {sub.plan}</span>
+                      <span className={`text-[10px] uppercase tracking-wider px-2.5 py-0.5 rounded-full font-semibold ${
+                        sub.status === 'Active' ? 'bg-[#314B3B] text-[#FAF8F2]' : 'bg-[#EEDDD7] text-[#314B3B]'
+                      }`}>
+                        {sub.status}
+                      </span>
+                    </div>
+                    <p className="text-xs text-[#314B3B]/70 mt-1">
+                      ₹{sub.price}/month • Next Billing Date: <strong>{sub.nextBillingDate}</strong>
+                    </p>
+                    <p className="text-xs text-[#314B3B]/60 mt-0.5">Delivery: {sub.address}</p>
+                  </div>
+                  {sub.status !== 'Cancelled' && (
+                    <div className="flex gap-2">
+                      <button
+                        onClick={() => toggleSubscriptionStatus(sub.id)}
+                        className="px-4 py-2 rounded-full border border-[#314B3B] text-xs uppercase tracking-wider cursor-pointer"
+                      >
+                        {sub.status === 'Active' ? 'Pause' : 'Resume'}
+                      </button>
+                      <button
+                        onClick={() => cancelSubscription(sub.id)}
+                        className="px-4 py-2 rounded-full border border-red-300 text-red-700 text-xs uppercase tracking-wider cursor-pointer"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Order History */}
+        <div className="bg-white p-6 sm:p-8 rounded-3xl border border-[#314B3B]/10">
+          <h2 className="font-serif text-2xl text-[#314B3B] mb-4">Order History</h2>
+          {orders.length === 0 ? (
+            <p className="text-sm text-[#314B3B]/65">No confirmed orders yet.</p>
+          ) : (
+            <div className="space-y-3">
+              {orders.map(order => (
+                <div key={order.id} className="p-5 rounded-2xl bg-[#FAF8F2] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <p className="font-semibold text-sm text-[#314B3B]">{order.id} • {order.date}</p>
+                    <p className="text-xs text-[#314B3B]/70 mt-0.5">
+                      {order.items.map(i => `${i.productName} (${i.variantName}) ×${i.quantity}`).join(', ')}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-4">
+                    <span className="font-serif text-lg font-semibold text-[#314B3B]">₹{order.total}</span>
+                    <span className="text-[10px] uppercase tracking-wider px-3 py-1 rounded-full bg-[#314B3B] text-[#FAF8F2]">
+                      {order.status}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  };
+
+  // --- ROLE-PROTECTED ADMIN DASHBOARD ---
+  const AdminDashboardPage = () => {
+    const [adminTab, setAdminTab] = useState('overview');
+    const [editingPrice, setEditingPrice] = useState({});
+    const [newCouponCode, setNewCouponCode] = useState('');
+    const [newCouponPct, setNewCouponPct] = useState(10);
+    const [newArticleTitle, setNewArticleTitle] = useState('');
+    const [newArticleCategory, setNewArticleCategory] = useState('Beauty and Wellness');
+    const [newArticleExcerpt, setNewArticleExcerpt] = useState('');
+
+    // Role-based access check
+    if (!user || user.role !== 'admin') {
+      return (
+        <div className="pt-36 pb-24 px-4 max-w-md mx-auto text-center">
+          <Lock className="w-12 h-12 text-[#314B3B] mx-auto mb-4" />
+          <h1 className="font-serif text-3xl text-[#314B3B]">Admin Authorization Required</h1>
+          <p className="text-sm text-[#314B3B]/70 mt-2">
+            Please sign in with an authorized Vitallure administrator account (e.g., <strong>admin@vitallure.in</strong>) to manage products, pricing, orders, and regulatory disclosures.
+          </p>
+          <button
+            onClick={() => navigateTo('account')}
+            className="mt-6 px-8 py-3.5 rounded-full bg-[#314B3B] text-[#FAF8F2] text-xs uppercase tracking-[0.2em] cursor-pointer"
+          >
+            Go to Admin Sign In
+          </button>
+        </div>
+      );
+    }
+
+    const totalRevenue = orders.reduce((s, o) => s + o.total, 0);
+
+    const handleSaveVariantPrice = (productId, variantId) => {
+      const val = Number(editingPrice[variantId]);
+      if (!val || val <= 0) return;
+      setProducts(prev => prev.map(p => {
+        if (p.id !== productId) return p;
+        return {
+          ...p,
+          variants: p.variants.map(v => v.id === variantId ? { ...v, price: val, perStick: val / v.sticks } : v)
+        };
+      }));
+      showToast('Product pricing updated across storefront!');
+    };
+
+    const handleUpdateOrderStatus = (orderId, nextStatus) => {
+      setOrders(prev => prev.map(o => o.id === orderId ? { ...o, status: nextStatus } : o));
+      showToast(`Order ${orderId} updated to ${nextStatus}`);
+    };
+
+    const handleAddCoupon = (e) => {
+      e.preventDefault();
+      if (!newCouponCode.trim()) return;
+      setCoupons(prev => [{
+        code: newCouponCode.toUpperCase(),
+        discountPercent: Number(newCouponPct),
+        description: `${newCouponPct}% promotional discount`,
+        active: true
+      }, ...prev]);
+      setNewCouponCode('');
+      showToast('Discount coupon created!');
+    };
+
+    const handlePublishArticle = (e) => {
+      e.preventDefault();
+      if (!newArticleTitle.trim()) return;
+      setArticles(prev => [{
+        id: `art-${Date.now()}`,
+        title: newArticleTitle,
+        category: newArticleCategory,
+        readTime: '4 min read',
+        date: 'December 2026',
+        excerpt: newArticleExcerpt || 'Editorial wellness perspective from the Vitallure Journal.',
+        content: newArticleExcerpt || 'Editorial wellness perspective from the Vitallure Journal.'
+      }, ...prev]);
+      setNewArticleTitle('');
+      setNewArticleExcerpt('');
+      showToast('New Journal article published!');
+    };
+
+    return (
+      <div className="pt-28 pb-24 px-4 sm:px-8 max-w-7xl mx-auto">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+          <div>
+            <span className="text-[10px] uppercase tracking-[0.25em] text-[#C6A66B] font-semibold">
+              Vitallure Operations & CMS
+            </span>
+            <h1 className="font-serif text-3xl sm:text-4xl text-[#314B3B]">Admin Control Center</h1>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {[
+              { id: 'overview', label: 'Overview' },
+              { id: 'products', label: 'Products & Pricing' },
+              { id: 'orders', label: `Orders (${orders.length})` },
+              { id: 'coupons', label: 'Coupons' },
+              { id: 'journal', label: 'Journal CMS' },
+              { id: 'leads', label: `Subscribers & Leads` }
+            ].map(tab => (
+              <button
+                key={tab.id}
+                onClick={() => setAdminTab(tab.id)}
+                className={`px-4 py-2 rounded-full text-xs uppercase tracking-wider font-medium cursor-pointer ${
+                  adminTab === tab.id ? 'bg-[#314B3B] text-[#FAF8F2]' : 'bg-white text-[#314B3B] border border-[#314B3B]/15'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {adminTab === 'overview' && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div className="bg-white p-6 rounded-3xl border border-[#314B3B]/10">
+              <p className="text-xs uppercase tracking-wider text-[#314B3B]/60">Verified Revenue</p>
+              <p className="font-serif text-4xl text-[#314B3B] mt-2">₹{totalRevenue}</p>
+            </div>
+            <div className="bg-white p-6 rounded-3xl border border-[#314B3B]/10">
+              <p className="text-xs uppercase tracking-wider text-[#314B3B]/60">Confirmed Orders</p>
+              <p className="font-serif text-4xl text-[#314B3B] mt-2">{orders.length}</p>
+            </div>
+            <div className="bg-white p-6 rounded-3xl border border-[#314B3B]/10">
+              <p className="text-xs uppercase tracking-wider text-[#314B3B]/60">Active Subscriptions</p>
+              <p className="font-serif text-4xl text-[#314B3B] mt-2">
+                {subscriptions.filter(s => s.status === 'Active').length}
+              </p>
+            </div>
+            <div className="bg-white p-6 rounded-3xl border border-[#314B3B]/10">
+              <p className="text-xs uppercase tracking-wider text-[#314B3B]/60">Glow Stock Units</p>
+              <p className="font-serif text-4xl text-[#314B3B] mt-2">{glowProduct.inventory}</p>
+            </div>
+          </div>
+        )}
+
+        {adminTab === 'products' && (
+          <div className="space-y-6">
+            {products.map(prod => (
+              <div key={prod.id} className="bg-white p-6 rounded-3xl border border-[#314B3B]/10">
+                <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#314B3B]/10">
+                  <div>
+                    <h3 className="font-serif text-2xl text-[#314B3B]">{prod.name}</h3>
+                    <p className="text-xs text-[#314B3B]/65">Status: {prod.status.toUpperCase()} • Inventory: {prod.inventory} units</p>
+                  </div>
+                  {prod.status === 'active' && (
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs text-[#314B3B]/70">Stock:</span>
+                      <input
+                        type="number"
+                        value={prod.inventory}
+                        onChange={e => {
+                          const val = Math.max(0, Number(e.target.value));
+                          setProducts(prev => prev.map(p => p.id === prod.id ? { ...p, inventory: val } : p));
+                        }}
+                        className="w-24 px-3 py-1.5 rounded-xl bg-[#FAF8F2] border border-[#314B3B]/20 text-sm"
+                      />
+                    </div>
+                  )}
+                </div>
+
+                {prod.variants.length > 0 ? (
+                  <div className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-4">
+                    {prod.variants.map(v => (
+                      <div key={v.id} className="p-4 rounded-2xl bg-[#FAF8F2] space-y-2">
+                        <p className="font-medium text-sm text-[#314B3B]">{v.name}</p>
+                        <p className="text-xs text-[#314B3B]/60">Current Price: ₹{v.price}</p>
+                        <div className="flex gap-2">
+                          <input
+                            type="number"
+                            placeholder="New ₹"
+                            value={editingPrice[v.id] || ''}
+                            onChange={e => setEditingPrice({ ...editingPrice, [v.id]: e.target.value })}
+                            className="w-24 px-3 py-1.5 rounded-xl bg-white border border-[#314B3B]/20 text-xs"
+                          />
+                          <button
+                            onClick={() => handleSaveVariantPrice(prod.id, v.id)}
+                            className="px-3.5 py-1.5 rounded-xl bg-[#314B3B] text-[#FAF8F2] text-xs cursor-pointer"
+                          >
+                            Update
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="mt-4 text-xs text-[#314B3B]/65">
+                    Upcoming collection — currently collecting early-access notifications ({notifyRequests.filter(n => n.productName === prod.name).length} signups).
+                  </p>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+
+        {adminTab === 'orders' && (
+          <div className="bg-white p-6 rounded-3xl border border-[#314B3B]/10">
+            <h3 className="font-serif text-2xl text-[#314B3B] mb-4">Order Management</h3>
+            {orders.length === 0 ? (
+              <p className="text-sm text-[#314B3B]/65">No orders placed yet.</p>
+            ) : (
+              <div className="space-y-3">
+                {orders.map(o => (
+                  <div key={o.id} className="p-4 rounded-2xl bg-[#FAF8F2] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                      <p className="font-semibold text-sm text-[#314B3B]">{o.id} — {o.customer.name} ({o.customer.phone})</p>
+                      <p className="text-xs text-[#314B3B]/70">Total: ₹{o.total} • {o.paymentStatus}</p>
+                    </div>
+                    <select
+                      value={o.status}
+                      onChange={e => handleUpdateOrderStatus(o.id, e.target.value)}
+                      className="px-4 py-2 rounded-full bg-white border border-[#314B3B]/20 text-xs font-medium"
+                    >
+                      <option>Confirmed</option>
+                      <option>Packed</option>
+                      <option>In Transit</option>
+                      <option>Delivered</option>
+                      <option>Cancelled</option>
+                    </select>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {adminTab === 'coupons' && (
+          <div className="bg-white p-6 rounded-3xl border border-[#314B3B]/10 space-y-6">
+            <form onSubmit={handleAddCoupon} className="flex flex-wrap gap-3">
+              <input
+                type="text"
+                placeholder="Coupon Code (e.g. WELCOME20)"
+                value={newCouponCode}
+                onChange={e => setNewCouponCode(e.target.value)}
+                className="px-4 py-2.5 rounded-xl bg-[#FAF8F2] border border-[#314B3B]/15 text-sm uppercase"
+              />
+              <input
+                type="number"
+                min="1"
+                max="80"
+                value={newCouponPct}
+                onChange={e => setNewCouponPct(e.target.value)}
+                className="w-24 px-4 py-2.5 rounded-xl bg-[#FAF8F2] border border-[#314B3B]/15 text-sm"
+              />
+              <button type="submit" className="px-6 py-2.5 rounded-full bg-[#314B3B] text-[#FAF8F2] text-xs uppercase tracking-wider cursor-pointer">
+                Create Coupon
+              </button>
+            </form>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {coupons.map((c, idx) => (
+                <div key={idx} className="p-4 rounded-2xl bg-[#FAF8F2] flex items-center justify-between">
+                  <div>
+                    <p className="font-mono font-bold text-[#314B3B]">{c.code} ({c.discountPercent}% OFF)</p>
+                    <p className="text-xs text-[#314B3B]/65">{c.description}</p>
+                  </div>
+                  <button
+                    onClick={() => setCoupons(prev => prev.filter((_, i) => i !== idx))}
+                    className="text-xs text-red-600 hover:underline cursor-pointer"
+                  >
+                    Remove
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {adminTab === 'journal' && (
+          <div className="bg-white p-6 rounded-3xl border border-[#314B3B]/10 space-y-6">
+            <h3 className="font-serif text-2xl text-[#314B3B]">Publish New Journal Article</h3>
+            <form onSubmit={handlePublishArticle} className="space-y-3 max-w-xl">
+              <input
+                type="text"
+                required
+                placeholder="Article Headline"
+                value={newArticleTitle}
+                onChange={e => setNewArticleTitle(e.target.value)}
+                className="w-full px-4 py-3 rounded-xl bg-[#FAF8F2] border border-[#314B3B]/15 text-sm"
+              />
+              <select
+                value={newArticleCategory}
+                onChange={e => setNewArticleCategory(e.target.value)}
+                className="w-full px-4 py-3 rounded-xl bg-[#FAF8F2] border border-[#314B3B]/15 text-sm"
+              >
+                <option>Beauty and Wellness</option>
+                <option>Ayurvedic Ingredients</option>
+                <option>Everyday Nutrition</option>
+                <option>Fitness and Recovery</option>
+                <option>Lifestyle</option>
+              </select>
+              <textarea
+                rows="3"
+                placeholder="Article Excerpt & Content..."
+                value={newArticleExcerpt}
+                onChange={e => setNewArticleExcerpt(e.target.value)}
+                className="w-full px-4 py-3 rounded-xl bg-[#FAF8F2] border border-[#314B3B]/15 text-sm"
+              />
+              <button type="submit" className="px-6 py-3 rounded-full bg-[#314B3B] text-[#FAF8F2] text-xs uppercase tracking-wider cursor-pointer">
+                Publish Article
+              </button>
+            </form>
+          </div>
+        )}
+
+        {adminTab === 'leads' && (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="bg-white p-6 rounded-3xl border border-[#314B3B]/10">
+              <h4 className="font-serif text-xl text-[#314B3B] mb-3">Newsletter ({newsletterSubs.length})</h4>
+              {newsletterSubs.map(n => (
+                <div key={n.id} className="py-2 border-b border-[#314B3B]/10 text-xs">
+                  <p className="font-medium">{n.name}</p>
+                  <p className="text-[#314B3B]/65">{n.email}</p>
+                </div>
+              ))}
+            </div>
+            <div className="bg-white p-6 rounded-3xl border border-[#314B3B]/10">
+              <h4 className="font-serif text-xl text-[#314B3B] mb-3">Coming Soon Notify ({notifyRequests.length})</h4>
+              {notifyRequests.map(n => (
+                <div key={n.id} className="py-2 border-b border-[#314B3B]/10 text-xs">
+                  <p className="font-medium">{n.productName}</p>
+                  <p className="text-[#314B3B]/65">{n.email}</p>
+                </div>
+              ))}
+            </div>
+            <div className="bg-white p-6 rounded-3xl border border-[#314B3B]/10">
+              <h4 className="font-serif text-xl text-[#314B3B] mb-3">Enquiries ({enquiries.length})</h4>
+              {enquiries.map(e => (
+                <div key={e.id} className="py-2 border-b border-[#314B3B]/10 text-xs">
+                  <p className="font-medium">{e.name} ({e.email})</p>
+                  <p className="text-[#314B3B]/65">{e.message}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  // --- RENDER ACTIVE PAGE CONTENT ---
+  const renderPage = () => {
+    switch (currentPage) {
+      case 'glow':
+        return <GlowProductDetailPage />;
+      case 'recover':
+        return <ComingSoonProductView product={recoverProduct} />;
+      case 'calm':
+        return <ComingSoonProductView product={calmProduct} />;
+      case 'checkout':
+        return <CheckoutPage />;
+      case 'account':
+        return <AccountPage />;
+      case 'admin':
+        return <AdminDashboardPage />;
+
+      case 'shop':
+        return (
+          <div className="pt-28 pb-24 px-4 sm:px-8 max-w-7xl mx-auto">
+            <div className="text-center max-w-2xl mx-auto mb-14">
+              <span className="text-xs uppercase tracking-[0.28em] text-[#C6A66B] font-semibold">
+                The Vitallure Apothecary
+              </span>
+              <h1 className="font-serif text-4xl sm:text-5xl text-[#314B3B] mt-2">
+                Botanical Jelly-Stick Rituals
+              </h1>
+              <p className="text-sm text-[#314B3B]/75 mt-3">
+                Vegetarian wellness formulations inspired by Indian botanicals and designed for effortless everyday consistency.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+              {products.map(product => (
+                <div
+                  key={product.id}
+                  className={`rounded-3xl p-6 sm:p-8 flex flex-col justify-between transition-all ${
+                    product.isHero
+                      ? 'bg-white border-2 border-[#C6A66B] shadow-xl'
+                      : 'bg-white/80 border border-[#314B3B]/12'
+                  }`}
+                >
+                  <div>
+                    <div className="flex items-center justify-between mb-4">
+                      <span className="text-[10px] uppercase tracking-[0.2em] text-[#314B3B]/70 font-semibold">
+                        {product.category}
+                      </span>
+                      <span className={`text-[10px] uppercase tracking-[0.18em] px-3 py-1 rounded-full font-semibold ${
+                        product.status === 'active'
+                          ? 'bg-[#314B3B] text-[#FAF8F2]'
+                          : 'bg-[#EEDDD7] text-[#314B3B]'
+                      }`}>
+                        {product.status === 'active' ? 'Available Now' : 'Coming Soon'}
+                      </span>
+                    </div>
+
+                    <div className="bg-[#FAF8F2] rounded-2xl mb-6 overflow-hidden">
+                      <JellyStick3DHero variant={product.slug} interactive={false} />
+                    </div>
+
+                    <h2 className="font-serif text-3xl text-[#314B3B]">{product.name}</h2>
+                    <p className="text-sm text-[#314B3B]/75 mt-2 leading-relaxed">{product.shortDesc}</p>
+
+                    {product.status === 'active' && (
+                      <div className="mt-4 pt-4 border-t border-[#314B3B]/10 flex items-baseline gap-2">
+                        <span className="font-serif text-2xl text-[#314B3B] font-semibold">From ₹49</span>
+                        <span className="text-xs text-[#314B3B]/60">• 30-Day Pack ₹1,199</span>
+                      </div>
+                    )}
+                  </div>
+
+                  <button
+                    onClick={() => navigateTo(product.slug)}
+                    className={`mt-6 w-full py-4 rounded-full text-xs uppercase tracking-[0.2em] font-medium transition-all cursor-pointer ${
+                      product.status === 'active'
+                        ? 'bg-[#314B3B] text-[#FAF8F2] hover:bg-[#23372B]'
+                        : 'border border-[#314B3B] text-[#314B3B] hover:bg-[#314B3B] hover:text-[#FAF8F2]'
+                    }`}
+                  >
+                    {product.status === 'active' ? 'Shop Glow' : `Explore ${product.name.replace('Vitallure ', '')}`}
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+
+      case 'story':
+        return (
+          <div className="pt-28 pb-24">
+            <div className="max-w-4xl mx-auto px-4 sm:px-8 text-center">
+              <span className="text-xs uppercase tracking-[0.28em] text-[#C6A66B] font-semibold">Our Philosophy</span>
+              <h1 className="font-serif text-4xl sm:text-6xl text-[#314B3B] mt-3 leading-tight">
+                More Than Beauty. A Better Everyday Ritual.
+              </h1>
+              <p className="text-base sm:text-lg text-[#314B3B]/80 mt-6 leading-relaxed">
+                "Nourishment That Shows in You." — Vitallure was born from a simple observation: modern Indian consumers deeply respect traditional Ayurvedic botanicals, yet busy urban lifestyles leave little room for complex routines.
+              </p>
+            </div>
+
+            <div className="max-w-6xl mx-auto px-4 sm:px-8 mt-16 grid grid-cols-1 md:grid-cols-2 gap-8">
+              {[
+                {
+                  title: 'Ayurveda Meets Modern Nutrition',
+                  body: 'We draw inspiration from time-honored Indian botanicals like Amla and Centella, pairing their holistic heritage with contemporary hydration-support nutrition.'
+                },
+                {
+                  title: 'Strictly Vegetarian Wellness',
+                  body: 'Every Vitallure jelly stick is conceptualized around a 100% vegetarian formulation philosophy—accessible, inclusive, and mindful of modern dietary values.'
+                },
+                {
+                  title: 'Effortless Jelly-Stick Format',
+                  body: 'No chalky powders, no water required, and no hard-to-swallow tablets. Just tear open a sleek stick at your desk, after yoga, or on the move.'
+                },
+                {
+                  title: 'Transparent & Responsible Communication',
+                  body: 'We believe luxury wellness is built on trust. We never make exaggerated medical promises, fabricated reviews, or unverified clinical claims.'
+                }
+              ].map((card, i) => (
+                <div key={i} className="bg-white p-8 rounded-3xl border border-[#314B3B]/10">
+                  <span className="font-serif text-3xl text-[#C6A66B]">0{i + 1}</span>
+                  <h3 className="font-serif text-2xl text-[#314B3B] mt-2">{card.title}</h3>
+                  <p className="text-sm text-[#314B3B]/75 mt-3 leading-relaxed">{card.body}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+
+      case 'ingredients':
+      case 'benefits':
+        return (
+          <div className="pt-28 pb-24 px-4 sm:px-8 max-w-6xl mx-auto">
+            <div className="text-center max-w-2xl mx-auto mb-14">
+              <span className="text-xs uppercase tracking-[0.28em] text-[#C6A66B] font-semibold">
+                Botanical Library & Benefits
+              </span>
+              <h1 className="font-serif text-4xl sm:text-5xl text-[#314B3B] mt-2">
+                Rooted in Nature. Inspired by Innovation.
+              </h1>
+              <p className="text-sm text-[#314B3B]/75 mt-3">
+                Explore the botanical inspirations behind Vitallure’s vegetarian jelly-stick concepts.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+              {glowProduct.botanicals.map((bot, idx) => (
+                <div key={idx} className="bg-white p-8 rounded-3xl border border-[#314B3B]/10 flex flex-col justify-between">
+                  <div>
+                    <span className="text-[10px] uppercase tracking-[0.22em] px-3 py-1 rounded-full bg-[#FAF8F2] text-[#C6A66B] font-semibold">
+                      {bot.origin}
+                    </span>
+                    <h3 className="font-serif text-2xl text-[#314B3B] mt-4">{bot.name}</h3>
+                    <p className="text-sm text-[#314B3B]/75 mt-3 leading-relaxed">{bot.role}</p>
+                  </div>
+                  <div className="mt-6 pt-4 border-t border-[#314B3B]/10 text-[11px] text-[#314B3B]/55">
+                    Proposed formulation direction for Vitallure Glow.
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+
+      case 'journal':
+        return (
+          <div className="pt-28 pb-24 px-4 sm:px-8 max-w-6xl mx-auto">
+            <div className="text-center max-w-2xl mx-auto mb-14">
+              <span className="text-xs uppercase tracking-[0.28em] text-[#C6A66B] font-semibold">
+                Editorial & Wellness Notes
+              </span>
+              <h1 className="font-serif text-4xl sm:text-5xl text-[#314B3B] mt-2">
+                The Vitallure Journal
+              </h1>
+            </div>
+
+            {selectedArticle ? (
+              <div className="max-w-3xl mx-auto bg-white rounded-3xl p-8 sm:p-12 border border-[#314B3B]/10">
+                <button
+                  onClick={() => setSelectedArticle(null)}
+                  className="text-xs uppercase tracking-[0.2em] text-[#314B3B]/70 hover:text-[#314B3B] mb-6 cursor-pointer"
+                >
+                  ← All Journal Articles
+                </button>
+                <span className="text-xs uppercase tracking-[0.2em] text-[#C6A66B] font-semibold">
+                  {selectedArticle.category} • {selectedArticle.readTime}
+                </span>
+                <h2 className="font-serif text-3xl sm:text-4xl text-[#314B3B] mt-2">{selectedArticle.title}</h2>
+                <div className="mt-6 space-y-4 text-[#314B3B]/80 leading-relaxed whitespace-pre-line">
+                  {selectedArticle.content}
+                </div>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                {articles.map(art => (
+                  <div
+                    key={art.id}
+                    onClick={() => setSelectedArticle(art)}
+                    className="bg-white rounded-3xl p-8 border border-[#314B3B]/10 hover:border-[#C6A66B] transition-all cursor-pointer flex flex-col justify-between"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between text-xs text-[#C6A66B] font-medium">
+                        <span>{art.category}</span>
+                        <span>{art.readTime}</span>
+                      </div>
+                      <h3 className="font-serif text-2xl text-[#314B3B] mt-3">{art.title}</h3>
+                      <p className="text-sm text-[#314B3B]/75 mt-3 leading-relaxed">{art.excerpt}</p>
+                    </div>
+                    <span className="mt-6 inline-flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-[#314B3B] font-semibold">
+                      Read Article <ArrowRight className="w-3.5 h-3.5" />
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        );
+
+      case 'contact':
+        return (
+          <div className="pt-28 pb-24 px-4 sm:px-8 max-w-5xl mx-auto">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-10 bg-white rounded-3xl p-8 sm:p-12 border border-[#314B3B]/10">
+              <div>
+                <span className="text-xs uppercase tracking-[0.25em] text-[#C6A66B] font-semibold">Concierge</span>
+                <h1 className="font-serif text-4xl text-[#314B3B] mt-2">Get in Touch</h1>
+                <p className="text-sm text-[#314B3B]/75 mt-3 leading-relaxed">
+                  Have questions about Vitallure Glow, upcoming collections, or order support? Our wellness concierge team responds within 24 business hours.
+                </p>
+                <div className="mt-8 space-y-4 text-sm text-[#314B3B]">
+                  <p className="flex items-center gap-3"><Mail className="w-4 h-4 text-[#C6A66B]" /> care@vitallure.in (Editable Placeholder)</p>
+                  <p className="flex items-center gap-3"><Phone className="w-4 h-4 text-[#C6A66B]" /> +91 98765 00000 (WhatsApp & Concierge)</p>
+                  <p className="flex items-center gap-3"><MapPin className="w-4 h-4 text-[#C6A66B]" /> Bengaluru & Mumbai, India</p>
+                </div>
+              </div>
+
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const fd = new FormData(e.target);
+                  setEnquiries(prev => [{
+                    id: Date.now(),
+                    name: fd.get('name'),
+                    email: fd.get('email'),
+                    message: fd.get('message')
+                  }, ...prev]);
+                  e.target.reset();
+                  showToast('Your enquiry has been received by Vitallure Concierge.');
+                }}
+                className="space-y-4"
+              >
+                <input name="name" required placeholder="Your Name" className="w-full px-4 py-3 rounded-xl bg-[#FAF8F2] border border-[#314B3B]/15 text-sm" />
+                <input name="email" type="email" required placeholder="Email Address" className="w-full px-4 py-3 rounded-xl bg-[#FAF8F2] border border-[#314B3B]/15 text-sm" />
+                <textarea name="message" rows="4" required placeholder="How can we assist you?" className="w-full px-4 py-3 rounded-xl bg-[#FAF8F2] border border-[#314B3B]/15 text-sm" />
+                <button type="submit" className="w-full py-3.5 rounded-full bg-[#314B3B] text-[#FAF8F2] text-xs uppercase tracking-[0.2em] cursor-pointer">
+                  Send Message
+                </button>
+              </form>
+            </div>
+          </div>
+        );
+
+      case 'faq':
+        return (
+          <div className="pt-28 pb-24 px-4 sm:px-8 max-w-3xl mx-auto">
+            <h1 className="font-serif text-4xl text-[#314B3B] text-center mb-10">Frequently Asked Questions</h1>
+            <div className="space-y-4">
+              {FAQS.map((f, i) => (
+                <div key={i} className="bg-white p-6 rounded-2xl border border-[#314B3B]/10">
+                  <h3 className="font-serif text-xl text-[#314B3B]">{f.q}</h3>
+                  <p className="text-sm text-[#314B3B]/75 mt-2 leading-relaxed">{f.a}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+
+      case 'tracking':
+        return (
+          <div className="pt-28 pb-24 px-4 max-w-xl mx-auto">
+            <div className="bg-white p-8 rounded-3xl border border-[#314B3B]/10 text-center">
+              <Package className="w-10 h-10 text-[#C6A66B] mx-auto mb-3" />
+              <h1 className="font-serif text-3xl text-[#314B3B]">Order Tracking</h1>
+              <p className="text-xs text-[#314B3B]/65 mt-1">View live status for your confirmed Vitallure orders.</p>
+              {orders.length === 0 ? (
+                <p className="mt-6 text-sm text-[#314B3B]/70">No active orders found on this device yet.</p>
+              ) : (
+                <div className="mt-6 space-y-3 text-left">
+                  {orders.map(o => (
+                    <div key={o.id} className="p-4 rounded-2xl bg-[#FAF8F2] border border-[#314B3B]/10">
+                      <div className="flex justify-between font-semibold text-sm text-[#314B3B]">
+                        <span>{o.id}</span>
+                        <span>{o.status}</span>
+                      </div>
+                      <p className="text-xs text-[#314B3B]/65 mt-1">Destination: {o.address.city} ({o.address.pincode})</p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        );
+
+      case 'privacy':
+      case 'terms':
+      case 'shipping':
+        return (
+          <div className="pt-28 pb-24 px-4 sm:px-8 max-w-3xl mx-auto">
+            <div className="bg-white p-8 sm:p-12 rounded-3xl border border-[#314B3B]/10 space-y-4">
+              <h1 className="font-serif text-3xl sm:text-4xl text-[#314B3B]">
+                {currentPage === 'privacy' ? 'Privacy Policy' : currentPage === 'terms' ? 'Terms & Conditions' : 'Shipping, Returns & Regulatory Disclaimer'}
+              </h1>
+              <p className="text-sm text-[#314B3B]/80 leading-relaxed">
+                Vitallure operates with a commitment to data privacy, transparent e-commerce practices, and responsible wellness communication in accordance with applicable Indian regulations.
+              </p>
+              <p className="text-sm text-[#314B3B]/80 leading-relaxed">
+                <strong>Regulatory & Formulation Notice:</strong> Vitallure is currently a proposed vegetarian wellness brand concept. Final FSSAI licensing details, approved nutritional panels, manufacturing facility disclosures, and product label directions will be published prior to commercial shipment.
+              </p>
+              <p className="text-sm text-[#314B3B]/80 leading-relaxed">
+                <strong>Shipping & Returns:</strong> Prepaid orders across India are dispatched within 24–48 business hours. For damaged or incorrect deliveries, contact care@vitallure.in within 7 days of receipt.
+              </p>
+            </div>
+          </div>
+        );
+
+      // --- HOMEPAGE (ALL 12 EDITORIAL SECTIONS) ---
+      case 'home':
+      default:
+        return (
+          <div>
+            {/* SECTION 1: FULL-SCREEN LUXURY HERO BANNER */}
+            <section className="relative min-h-screen pt-28 pb-16 px-4 sm:px-8 flex items-center overflow-hidden bg-gradient-to-b from-[#FAF8F2] via-[#F4EFE4] to-[#EEDDD7]/35">
+              <div className="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+                <div className="lg:col-span-6 space-y-6 z-10">
+                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/80 border border-[#C6A66B]/40 shadow-xs">
+                    <Sparkles className="w-3.5 h-3.5 text-[#C6A66B]" />
+                    <span className="text-[11px] uppercase tracking-[0.22em] text-[#314B3B] font-medium">
+                      Feed Your Glow. Feel Your Best.
+                    </span>
+                  </div>
+
+                  <h1 className="font-serif text-5xl sm:text-6xl lg:text-7xl text-[#314B3B] leading-[1.06] tracking-tight">
+                    Glow Beyond <br />
+                    <span className="italic font-normal text-[#314B3B]/90">the Surface.</span>
+                  </h1>
+
+                  <p className="text-base sm:text-lg text-[#314B3B]/80 max-w-xl leading-relaxed">
+                    Discover a modern approach to everyday wellness with Vitallure's vegetarian jelly sticks, inspired by Indian botanicals and modern nutrition.
+                  </p>
+
+                  <div className="flex flex-wrap gap-4 pt-2">
+                    <button
+                      onClick={() => navigateTo('glow')}
+                      className="px-8 py-4 rounded-full bg-[#314B3B] text-[#FAF8F2] text-xs uppercase tracking-[0.22em] font-medium hover:bg-[#23372B] transition-all shadow-lg hover:shadow-xl cursor-pointer flex items-center gap-2.5"
+                    >
+                      Shop Now <ArrowRight className="w-4 h-4 text-[#C6A66B]" />
+                    </button>
+                    <button
+                      onClick={() => navigateTo('story')}
+                      className="px-8 py-4 rounded-full border border-[#314B3B]/35 bg-white/60 text-[#314B3B] text-xs uppercase tracking-[0.22em] font-medium hover:bg-white transition-all cursor-pointer"
+                    >
+                      Discover Our Story
+                    </button>
+                  </div>
+
+                  <p className="text-xs tracking-[0.18em] uppercase text-[#314B3B]/55 pt-2">
+                    “Nourishment That Shows in You.”
+                  </p>
+                </div>
+
+                <div className="lg:col-span-6">
+                  <JellyStick3DHero variant="glow" />
+                </div>
+              </div>
+            </section>
+
+            {/* SECTION 2: BRAND INTRODUCTION */}
+            <section className="py-24 px-4 sm:px-8 max-w-6xl mx-auto text-center">
+              <span className="text-xs uppercase tracking-[0.28em] text-[#C6A66B] font-semibold">
+                The Vitallure Philosophy
+              </span>
+              <h2 className="font-serif text-4xl sm:text-5xl text-[#314B3B] mt-3">
+                Wellness, Reimagined.
+              </h2>
+              <p className="text-base sm:text-lg text-[#314B3B]/80 max-w-2xl mx-auto mt-5 leading-relaxed">
+                Vitallure brings together the inspiration of Ayurveda and the convenience of modern nutrition. Our proposed vegetarian jelly-stick concept makes everyday nourishment simple, portable and enjoyable.
+              </p>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-14">
+                {[
+                  {
+                    icon: <Leaf className="w-6 h-6 text-[#314B3B]" />,
+                    title: 'Inspired by Indian Botanicals',
+                    desc: 'Rooted in generational Ayurvedic ingredients like Amla and Centella.'
+                  },
+                  {
+                    icon: <ShieldCheck className="w-6 h-6 text-[#314B3B]" />,
+                    title: 'Vegetarian Wellness Concept',
+                    desc: 'Thoughtfully crafted with plant-derived gelling agents—zero gelatin.'
+                  },
+                  {
+                    icon: <Sparkles className="w-6 h-6 text-[#C6A66B]" />,
+                    title: 'Convenient Jelly-Stick Format',
+                    desc: 'Single-serve, zero-prep sticks designed for busy urban schedules.'
+                  }
+                ].map((item, idx) => (
+                  <div key={idx} className="p-8 rounded-3xl bg-white border border-[#314B3B]/10 hover:border-[#C6A66B]/60 transition-all">
+                    <div className="w-12 h-12 rounded-2xl bg-[#FAF8F2] flex items-center justify-center mx-auto mb-4">
+                      {item.icon}
+                    </div>
+                    <h3 className="font-serif text-xl text-[#314B3B]">{item.title}</h3>
+                    <p className="text-sm text-[#314B3B]/70 mt-2 leading-relaxed">{item.desc}</p>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* SECTION 3: SHOP THE COLLECTION */}
+            <section className="py-24 px-4 sm:px-8 bg-white/70 border-y border-[#314B3B]/8">
+              <div className="max-w-7xl mx-auto">
+                <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-14 gap-4">
+                  <div>
+                    <span className="text-xs uppercase tracking-[0.28em] text-[#C6A66B] font-semibold">
+                      Curated Formulations
+                    </span>
+                    <h2 className="font-serif text-4xl sm:text-5xl text-[#314B3B] mt-2">
+                      Shop the Collection
+                    </h2>
+                  </div>
+                  <button
+                    onClick={() => navigateTo('shop')}
+                    className="text-xs uppercase tracking-[0.2em] text-[#314B3B] font-semibold inline-flex items-center gap-2 hover:opacity-75 cursor-pointer"
+                  >
+                    View Full Range <ArrowRight className="w-4 h-4" />
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+                  {/* PRODUCT 1: VITALLURE GLOW (Strongest Visual Prominence) */}
+                  <div className="lg:col-span-6 rounded-3xl bg-gradient-to-br from-[#FAF8F2] via-white to-[#EEDDD7]/45 border-2 border-[#C6A66B] p-6 sm:p-10 shadow-xl flex flex-col justify-between">
+                    <div>
+                      <div className="flex items-center justify-between mb-4">
+                        <span className="px-3.5 py-1 rounded-full bg-[#314B3B] text-[#FAF8F2] text-[10px] uppercase tracking-[0.22em] font-semibold">
+                          Hero Launch Product
+                        </span>
+                        <span className="text-xs text-[#314B3B]/70 font-medium">Beauty & Skin Wellness</span>
+                      </div>
+
+                      <JellyStick3DHero variant="glow" interactive={false} />
+
+                      <h3 className="font-serif text-3xl sm:text-4xl text-[#314B3B] mt-2">Vitallure Glow</h3>
+                      <p className="text-sm text-[#314B3B]/80 mt-2 leading-relaxed">
+                        Your everyday beauty-inspired wellness ritual. Crafted with Amla, Centella, and hydration-support ingredients for skin hydration and glow support.
+                      </p>
+
+                      <div className="mt-5 flex flex-wrap gap-2">
+                        <span className="text-xs px-3 py-1 rounded-full bg-white border border-[#314B3B]/15 text-[#314B3B]">Single Stick: ₹49</span>
+                        <span className="text-xs px-3 py-1 rounded-full bg-white border border-[#314B3B]/15 text-[#314B3B]">30-Day Pack: ₹1,199</span>
+                        <span className="text-xs px-3 py-1 rounded-full bg-[#C6A66B]/20 text-[#314B3B] font-medium">Subscription: ₹1,099/mo</span>
+                      </div>
+                    </div>
+
+                    <div className="mt-7 flex flex-col sm:flex-row gap-3">
+                      <button
+                        onClick={() => navigateTo('glow')}
+                        className="flex-1 py-4 px-6 rounded-full bg-[#314B3B] text-[#FAF8F2] text-xs uppercase tracking-[0.2em] font-medium hover:bg-[#23372B] transition-all cursor-pointer"
+                      >
+                        Shop Glow
+                      </button>
+                      <button
+                        onClick={() => addToCart(glowProduct, glowProduct.variants[1], 1, true)}
+                        className="py-4 px-6 rounded-full border border-[#314B3B] text-[#314B3B] text-xs uppercase tracking-[0.2em] font-medium hover:bg-[#314B3B] hover:text-[#FAF8F2] transition-all cursor-pointer"
+                      >
+                        Quick Add Pack
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* UPCOMING COLLECTIONS: RECOVER & CALM */}
+                  <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-8">
+                    {[recoverProduct, calmProduct].map(prod => (
+                      <div key={prod.id} className="rounded-3xl bg-[#FAF8F2] border border-[#314B3B]/12 p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6">
+                        <div className="space-y-3 flex-1">
+                          <div className="flex items-center gap-2">
+                            <span className="px-3 py-1 rounded-full bg-[#EEDDD7] text-[#314B3B] text-[10px] uppercase tracking-[0.2em] font-semibold">
+                              Coming Soon
+                            </span>
+                            <span className="text-xs text-[#314B3B]/65">{prod.category}</span>
+                          </div>
+                          <h3 className="font-serif text-3xl text-[#314B3B]">{prod.name}</h3>
+                          <p className="text-sm text-[#314B3B]/75 leading-relaxed">{prod.shortDesc}</p>
+                          <button
+                            onClick={() => navigateTo(prod.slug)}
+                            className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-[#314B3B] text-[#314B3B] text-xs uppercase tracking-[0.18em] font-medium hover:bg-[#314B3B] hover:text-[#FAF8F2] transition-all cursor-pointer"
+                          >
+                            Explore {prod.name.replace('Vitallure ', '')} <ArrowRight className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* SECTION 4: WHY VITALLURE? */}
+            <section className="py-24 px-4 sm:px-8 max-w-7xl mx-auto">
+              <div className="text-center max-w-2xl mx-auto mb-14">
+                <span className="text-xs uppercase tracking-[0.28em] text-[#C6A66B] font-semibold">
+                  Designed For Everyday Consistency
+                </span>
+                <h2 className="font-serif text-4xl sm:text-5xl text-[#314B3B] mt-2">
+                  Little Rituals. Everyday Wellness.
+                </h2>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                {[
+                  { num: '01', title: 'Vegetarian Concept', desc: 'Formulated without animal gelatin, aligning with clean vegetarian lifestyles.' },
+                  { num: '02', title: 'Indian Botanical Inspiration', desc: 'Celebrating Amla, Centella, and time-tested Ayurvedic ingredient wisdom.' },
+                  { num: '03', title: 'Convenient Jelly-Stick Format', desc: 'Pocket-sized, mess-free sticks ready whenever and wherever you are.' },
+                  { num: '04', title: 'Accessible Premium Positioning', desc: 'Thoughtful luxury nutrition starting at ₹49 per stick—crafted for daily habits.' }
+                ].map((f, idx) => (
+                  <div key={idx} className="p-7 rounded-3xl bg-white border border-[#314B3B]/10 hover:-translate-y-1 transition-transform duration-300">
+                    <span className="font-serif text-2xl text-[#C6A66B]">{f.num}</span>
+                    <h3 className="font-serif text-xl text-[#314B3B] mt-3">{f.title}</h3>
+                    <p className="text-sm text-[#314B3B]/70 mt-2 leading-relaxed">{f.desc}</p>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* SECTION 5: INTERACTIVE INGREDIENT SPOTLIGHT */}
+            <section className="py-24 px-4 sm:px-8 bg-[#314B3B] text-[#FAF8F2]">
+              <div className="max-w-6xl mx-auto">
+                <div className="text-center max-w-2xl mx-auto mb-14">
+                  <span className="text-xs uppercase tracking-[0.28em] text-[#C6A66B] font-semibold">
+                    Botanical Storytelling
+                  </span>
+                  <h2 className="font-serif text-4xl sm:text-5xl mt-2">
+                    Rooted in Nature. Inspired by Innovation.
+                  </h2>
+                  <p className="text-sm text-[#FAF8F2]/75 mt-3">
+                    Our proposed formulation direction honors traditional Indian botanicals while maintaining full transparency around regulatory review.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                  {glowProduct.botanicals.slice(0, 2).map((bot, idx) => (
+                    <div key={idx} className="p-8 rounded-3xl bg-white/8 border border-white/15 backdrop-blur-xs">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs uppercase tracking-[0.2em] text-[#C6A66B]">{bot.origin}</span>
+                        <Leaf className="w-5 h-5 text-[#B7C5A4]" />
+                      </div>
+                      <h3 className="font-serif text-3xl text-[#FAF8F2] mt-3">{bot.name}</h3>
+                      <p className="text-sm text-[#FAF8F2]/80 mt-3 leading-relaxed">{bot.role}</p>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="text-center mt-10">
+                  <button
+                    onClick={() => navigateTo('ingredients')}
+                    className="px-7 py-3.5 rounded-full border border-[#C6A66B] text-[#C6A66B] text-xs uppercase tracking-[0.2em] hover:bg-[#C6A66B] hover:text-[#1D2D23] transition-all cursor-pointer"
+                  >
+                    Explore Full Botanical Library
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            {/* SECTION 6: HOW TO ENJOY (3-STEP RITUAL) */}
+            <section className="py-24 px-4 sm:px-8 max-w-6xl mx-auto">
+              <div className="text-center max-w-2xl mx-auto mb-14">
+                <span className="text-xs uppercase tracking-[0.28em] text-[#C6A66B] font-semibold">
+                  Three Effortless Steps
+                </span>
+                <h2 className="font-serif text-4xl sm:text-5xl text-[#314B3B] mt-2">
+                  Your Wellness Ritual, Made Simple.
+                </h2>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                {[
+                  { step: 'STEP 1: OPEN', title: 'Tear Open Your Jelly Stick', desc: 'Use the easy-tear notch at the top of your single-serve Vitallure stick.' },
+                  { step: 'STEP 2: ENJOY', title: 'Consume Directly', desc: 'Enjoy the smooth botanical jelly texture straight from the stick—no water or mixing required.' },
+                  { step: 'STEP 3: MAKE IT YOUR RITUAL', title: 'Consistent Daily Care', desc: 'Follow the directions on the final approved product label as part of your daily wellness routine.' }
+                ].map((s, idx) => (
+                  <div key={idx} className="p-8 rounded-3xl bg-white border border-[#314B3B]/10 text-center">
+                    <span className="text-[11px] uppercase tracking-[0.22em] text-[#C6A66B] font-semibold">{s.step}</span>
+                    <h3 className="font-serif text-2xl text-[#314B3B] mt-3">{s.title}</h3>
+                    <p className="text-sm text-[#314B3B]/75 mt-2 leading-relaxed">{s.desc}</p>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* SECTION 7: PRICING AND SUBSCRIPTION */}
+            <section className="py-24 px-4 sm:px-8 bg-[#FAF8F2] border-t border-[#314B3B]/10">
+              <div className="max-w-6xl mx-auto">
+                <div className="text-center max-w-2xl mx-auto mb-14">
+                  <span className="text-xs uppercase tracking-[0.28em] text-[#C6A66B] font-semibold">
+                    Flexible Ritual Plans
+                  </span>
+                  <h2 className="font-serif text-4xl sm:text-5xl text-[#314B3B] mt-2">
+                    Choose Your Glow Ritual.
+                  </h2>
+                  <p className="text-xs text-[#314B3B]/65 mt-2">
+                    Proposed launch pricing — live and editable from the Vitallure Admin Dashboard.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-stretch">
+                  {glowProduct.variants.map(variant => (
+                    <div
+                      key={variant.id}
+                      className={`rounded-3xl p-8 flex flex-col justify-between ${
+                        variant.isSubscription
+                          ? 'bg-[#314B3B] text-[#FAF8F2] shadow-2xl ring-2 ring-[#C6A66B]'
+                          : 'bg-white text-[#314B3B] border border-[#314B3B]/12'
+                      }`}
+                    >
+                      <div>
+                        <span className={`text-[10px] uppercase tracking-[0.2em] px-3 py-1 rounded-full font-semibold ${
+                          variant.isSubscription ? 'bg-[#C6A66B] text-[#1D2D23]' : 'bg-[#FAF8F2] text-[#314B3B]'
+                        }`}>
+                          {variant.isSubscription ? 'Best Repeat Value' : variant.label}
+                        </span>
+                        <h3 className="font-serif text-2xl mt-4">{variant.name}</h3>
+                        <div className="mt-4 flex items-baseline gap-2">
+                          <span className="font-serif text-5xl font-semibold">₹{variant.price}</span>
+                          {variant.isSubscription && <span className="text-xs opacity-75">/ month</span>}
+                        </div>
+                        <p className={`text-xs mt-2 ${variant.isSubscription ? 'text-[#FAF8F2]/80' : 'text-[#314B3B]/70'}`}>
+                          {variant.sticks} {variant.sticks === 1 ? 'jelly stick' : 'jelly sticks'} • ₹{variant.perStick.toFixed(2)} per stick
+                        </p>
+                        {variant.isSubscription && (
+                          <p className="text-xs text-[#C6A66B] mt-2 font-medium">
+                            Save ₹100 compared with the regular monthly pack. Pause or cancel anytime.
+                          </p>
+                        )}
+                      </div>
+
+                      <button
+                        onClick={() => addToCart(glowProduct, variant, 1, true)}
+                        className={`mt-8 w-full py-4 rounded-full text-xs uppercase tracking-[0.2em] font-semibold transition-all cursor-pointer ${
+                          variant.isSubscription
+                            ? 'bg-[#C6A66B] text-[#1D2D23] hover:bg-[#d8b87a]'
+                            : 'bg-[#314B3B] text-[#FAF8F2] hover:bg-[#23372B]'
+                        }`}
+                      >
+                        {variant.sticks === 1 ? 'Try Now' : variant.isSubscription ? 'Subscribe & Save' : 'Shop the Pack'}
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </section>
+
+            {/* SECTION 10: JOURNAL PREVIEW */}
+            <section className="py-24 px-4 sm:px-8 max-w-7xl mx-auto">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-12 gap-4">
+                <div>
+                  <span className="text-xs uppercase tracking-[0.28em] text-[#C6A66B] font-semibold">
+                    Wellness Editorial
+                  </span>
+                  <h2 className="font-serif text-4xl text-[#314B3B] mt-2">The Vitallure Journal</h2>
+                </div>
+                <button
+                  onClick={() => navigateTo('journal')}
+                  className="text-xs uppercase tracking-[0.2em] text-[#314B3B] font-semibold inline-flex items-center gap-2 cursor-pointer"
+                >
+                  Explore All Stories <ArrowRight className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                {articles.slice(0, 3).map(art => (
+                  <div
+                    key={art.id}
+                    onClick={() => navigateTo('journal', art)}
+                    className="bg-white rounded-3xl p-7 border border-[#314B3B]/10 hover:border-[#C6A66B] transition-all cursor-pointer flex flex-col justify-between"
+                  >
+                    <div>
+                      <span className="text-[11px] uppercase tracking-wider text-[#C6A66B] font-semibold">
+                        {art.category} • {art.readTime}
+                      </span>
+                      <h3 className="font-serif text-2xl text-[#314B3B] mt-3">{art.title}</h3>
+                      <p className="text-sm text-[#314B3B]/70 mt-3 line-clamp-3">{art.excerpt}</p>
+                    </div>
+                    <span className="mt-6 text-xs uppercase tracking-[0.18em] text-[#314B3B] font-semibold">
+                      Read More →
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* SECTION 11: NEWSLETTER */}
+            <NewsletterSection />
+          </div>
+        );
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-[#FAF8F2] text-[#314B3B] font-sans selection:bg-[#C6A66B]/30">
+      {/* Custom Keyframe Animations */}
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap');
+        .font-serif { font-family: 'Cormorant Garamond', Georgia, serif; }
+        .font-sans { font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif; }
+        @keyframes floatHero {
+          0%, 100% { transform: translateY(0px); }
+          50% { transform: translateY(-12px); }
+        }
+        @keyframes floatSlow {
+          0%, 100% { transform: translateY(0px) rotate(0deg); }
+          50% { transform: translateY(-10px) rotate(4deg); }
+        }
+      `}</style>
+
+      {/* STICKY LUXURY NAVIGATION BAR */}
+      <header className="fixed top-0 inset-x-0 z-40 bg-[#FAF8F2]/90 backdrop-blur-md border-b border-[#314B3B]/10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 h-20 flex items-center justify-between">
+          <button onClick={() => navigateTo('home')} className="cursor-pointer text-left">
+            <VitallureLogo />
+          </button>
+
+          {/* Desktop Navigation Links */}
+          <nav className="hidden lg:flex items-center gap-7 text-xs uppercase tracking-[0.18em] font-medium text-[#314B3B]/85">
+            <button onClick={() => navigateTo('home')} className="hover:text-[#C6A66B] transition-colors cursor-pointer">Home</button>
+            <button onClick={() => navigateTo('shop')} className="hover:text-[#C6A66B] transition-colors cursor-pointer">Shop</button>
+            <button onClick={() => navigateTo('story')} className="hover:text-[#C6A66B] transition-colors cursor-pointer">Our Story</button>
+            <button onClick={() => navigateTo('ingredients')} className="hover:text-[#C6A66B] transition-colors cursor-pointer">Ingredients</button>
+            <button onClick={() => navigateTo('journal')} className="hover:text-[#C6A66B] transition-colors cursor-pointer">Journal</button>
+            <button onClick={() => navigateTo('contact')} className="hover:text-[#C6A66B] transition-colors cursor-pointer">Contact</button>
+          </nav>
+
+          {/* Utility Icons */}
+          <div className="flex items-center gap-2 sm:gap-3">
+            <button
+              onClick={() => setSearchModalOpen(true)}
+              aria-label="Search Vitallure"
+              className="p-2.5 rounded-full hover:bg-[#314B3B]/5 text-[#314B3B] cursor-pointer"
+            >
+              <Search className="w-5 h-5" />
+            </button>
+
+            <button
+              onClick={() => navigateTo('account')}
+              aria-label="Account"
+              className="p-2.5 rounded-full hover:bg-[#314B3B]/5 text-[#314B3B] cursor-pointer flex items-center gap-1.5"
+            >
+              <User className="w-5 h-5" />
+              {user && <span className="hidden md:inline text-xs font-medium">{user.name.split(' ')[0]}</span>}
+            </button>
+
+            <button
+              onClick={() => setCartDrawerOpen(true)}
+              aria-label="Shopping Bag"
+              className="relative p-2.5 rounded-full bg-[#314B3B] text-[#FAF8F2] hover:bg-[#23372B] transition-colors cursor-pointer"
+            >
+              <ShoppingBag className="w-4 h-4 text-[#C6A66B]" />
+              {cartCount > 0 && (
+                <span className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-[#C6A66B] text-[#1D2D23] text-[10px] font-bold flex items-center justify-center">
+                  {cartCount}
+                </span>
+              )}
+            </button>
+
+            <button
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              aria-label="Menu"
+              className="lg:hidden p-2.5 rounded-full text-[#314B3B] hover:bg-[#314B3B]/5 cursor-pointer"
+            >
+              {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            </button>
+          </div>
+        </div>
+
+        {/* Mobile Slide-Down Navigation */}
+        {mobileMenuOpen && (
+          <div className="lg:hidden bg-[#FAF8F2] border-b border-[#314B3B]/15 px-6 py-6 space-y-4">
+            {[
+              { id: 'home', label: 'Home' },
+              { id: 'shop', label: 'Shop All' },
+              { id: 'glow', label: 'Vitallure Glow (Hero)' },
+              { id: 'story', label: 'Our Story' },
+              { id: 'ingredients', label: 'Ingredients & Benefits' },
+              { id: 'journal', label: 'The Vitallure Journal' },
+              { id: 'tracking', label: 'Track Order' },
+              { id: 'contact', label: 'Contact Us' },
+              { id: 'admin', label: 'Admin Dashboard' }
+            ].map(link => (
+              <button
+                key={link.id}
+                onClick={() => navigateTo(link.id)}
+                className="block w-full text-left py-2 text-sm uppercase tracking-[0.2em] text-[#314B3B] font-medium"
+              >
+                {link.label}
+              </button>
+            ))}
+          </div>
+        )}
+      </header>
+
+      {/* MAIN PAGE CONTENT */}
+      <main>{renderPage()}</main>
+
+      {/* SECTION 12: LUXURY EDITORIAL FOOTER */}
+      <footer className="bg-[#23372B] text-[#FAF8F2] pt-20 pb-12 px-4 sm:px-8 border-t border-[#C6A66B]/20">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 pb-14 border-b border-white/10">
+          <div className="space-y-4">
+            <VitallureLogo light />
+            <p className="text-xs text-[#FAF8F2]/75 leading-relaxed">
+              "Nourishment That Shows in You." — Ayurvedic-inspired vegetarian wellness jelly sticks crafted for modern India.
+            </p>
+            <p className="text-[11px] text-[#C6A66B]">
+              @vitallure.india • Instagram • YouTube
+            </p>
+          </div>
+
+          <div>
+            <h4 className="text-xs uppercase tracking-[0.22em] text-[#C6A66B] font-semibold mb-4">Collections</h4>
+            <ul className="space-y-2.5 text-xs text-[#FAF8F2]/80">
+              <li><button onClick={() => navigateTo('glow')} className="hover:text-white cursor-pointer">Vitallure Glow (Launch)</button></li>
+              <li><button onClick={() => navigateTo('recover')} className="hover:text-white cursor-pointer">Vitallure Recover (Coming Soon)</button></li>
+              <li><button onClick={() => navigateTo('calm')} className="hover:text-white cursor-pointer">Vitallure Calm (Coming Soon)</button></li>
+              <li><button onClick={() => navigateTo('shop')} className="hover:text-white cursor-pointer">Shop All Rituals</button></li>
+            </ul>
+          </div>
+
+          <div>
+            <h4 className="text-xs uppercase tracking-[0.22em] text-[#C6A66B] font-semibold mb-4">About & Support</h4>
+            <ul className="space-y-2.5 text-xs text-[#FAF8F2]/80">
+              <li><button onClick={() => navigateTo('story')} className="hover:text-white cursor-pointer">Our Story</button></li>
+              <li><button onClick={() => navigateTo('ingredients')} className="hover:text-white cursor-pointer">Botanical Ingredients</button></li>
+              <li><button onClick={() => navigateTo('journal')} className="hover:text-white cursor-pointer">The Vitallure Journal</button></li>
+              <li><button onClick={() => navigateTo('faq')} className="hover:text-white cursor-pointer">FAQ</button></li>
+              <li><button onClick={() => navigateTo('tracking')} className="hover:text-white cursor-pointer">Order Tracking</button></li>
+              <li><button onClick={() => navigateTo('contact')} className="hover:text-white cursor-pointer">Contact Us</button></li>
+            </ul>
+          </div>
+
+          <div>
+            <h4 className="text-xs uppercase tracking-[0.22em] text-[#C6A66B] font-semibold mb-4">Legal & Compliance</h4>
+            <ul className="space-y-2.5 text-xs text-[#FAF8F2]/80">
+              <li><button onClick={() => navigateTo('privacy')} className="hover:text-white cursor-pointer">Privacy Policy</button></li>
+              <li><button onClick={() => navigateTo('terms')} className="hover:text-white cursor-pointer">Terms & Conditions</button></li>
+              <li><button onClick={() => navigateTo('shipping')} className="hover:text-white cursor-pointer">Shipping & Refund Policy</button></li>
+              <li><button onClick={() => navigateTo('admin')} className="hover:text-[#C6A66B] cursor-pointer">Admin Portal</button></li>
+            </ul>
+          </div>
+        </div>
+
+        <div className="max-w-7xl mx-auto pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-[#FAF8F2]/60">
+          <p>© {new Date().getFullYear()} VITALLURE Wellness India. All rights reserved.</p>
+          <p className="text-center sm:text-right max-w-xl">
+            Disclaimer: Proposed wellness product concept. FSSAI License & Manufacturer Details Placeholder — to be updated upon final regulatory approval. Not intended to diagnose, treat, cure, or prevent any disease.
+          </p>
+        </div>
+      </footer>
+
+      {/* SLIDE-OVER SHOPPING BAG DRAWER */}
+      {cartDrawerOpen && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex justify-end">
+          <div className="w-full max-w-md bg-[#FAF8F2] h-full flex flex-col justify-between shadow-2xl">
+            <div className="p-6 border-b border-[#314B3B]/10 flex items-center justify-between bg-white">
+              <div className="flex items-center gap-2.5">
+                <ShoppingBag className="w-5 h-5 text-[#314B3B]" />
+                <h3 className="font-serif text-2xl text-[#314B3B]">Your Ritual Bag ({cartCount})</h3>
+              </div>
+              <button onClick={() => setCartDrawerOpen(false)} className="p-2 text-[#314B3B] cursor-pointer">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto p-6 space-y-4">
+              {cart.length === 0 ? (
+                <div className="text-center py-20">
+                  <p className="font-serif text-2xl text-[#314B3B]">Your bag is currently empty.</p>
+                  <p className="text-xs text-[#314B3B]/65 mt-2">Begin with Vitallure Glow—available in Single Sticks or 30-Day Packs.</p>
+                  <button
+                    onClick={() => {
+                      setCartDrawerOpen(false);
+                      navigateTo('glow');
+                    }}
+                    className="mt-6 px-7 py-3 rounded-full bg-[#314B3B] text-[#FAF8F2] text-xs uppercase tracking-[0.2em] cursor-pointer"
+                  >
+                    Explore Vitallure Glow
+                  </button>
+                </div>
+              ) : (
+                cart.map(item => (
+                  <div key={item.variantId} className="p-4 rounded-2xl bg-white border border-[#314B3B]/10 flex items-center justify-between gap-3">
+                    <div>
+                      <p className="font-serif text-lg text-[#314B3B]">{item.productName}</p>
+                      <p className="text-xs text-[#314B3B]/65">{item.variantName}</p>
+                      <p className="text-sm font-semibold text-[#314B3B] mt-1">₹{item.price * item.quantity}</p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button onClick={() => updateCartQty(item.variantId, -1)} className="p-1.5 rounded-full bg-[#FAF8F2] cursor-pointer">
+                        <Minus className="w-3.5 h-3.5" />
+                      </button>
+                      <span className="text-xs font-semibold w-5 text-center">{item.quantity}</span>
+                      <button onClick={() => updateCartQty(item.variantId, 1)} className="p-1.5 rounded-full bg-[#FAF8F2] cursor-pointer">
+                        <Plus className="w-3.5 h-3.5" />
+                      </button>
+                      <button onClick={() => removeFromCart(item.variantId)} className="p-1.5 text-red-600 ml-1 cursor-pointer">
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+
+            {cart.length > 0 && (
+              <div className="p-6 bg-white border-t border-[#314B3B]/10 space-y-4">
+                <div className="flex justify-between text-sm">
+                  <span className="text-[#314B3B]/75">Subtotal</span>
+                  <span className="font-serif text-2xl font-semibold text-[#314B3B]">₹{cartSubtotal}</span>
+                </div>
+                <p className="text-[11px] text-[#314B3B]/60">
+                  {cartSubtotal >= 499 ? '✓ Unlocked complimentary Pan-India shipping!' : `Add ₹${499 - cartSubtotal} more for free shipping.`}
+                </p>
+                <button
+                  onClick={() => {
+                    setCartDrawerOpen(false);
+                    navigateTo('checkout');
+                  }}
+                  className="w-full py-4 rounded-full bg-[#314B3B] text-[#FAF8F2] text-xs uppercase tracking-[0.22em] font-semibold hover:bg-[#23372B] cursor-pointer"
+                >
+                  Proceed to Secure Checkout
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* SEARCH MODAL */}
+      {searchModalOpen && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-start justify-center pt-24 p-4">
+          <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl">
+            <div className="flex items-center gap-3 border-b border-[#314B3B]/15 pb-3">
+              <Search className="w-5 h-5 text-[#314B3B]/60" />
+              <input
+                type="text"
+                autoFocus
+                placeholder="Search Glow, Amla, Centella, Journal..."
+                value={searchQuery}
+                onChange={e => setSearchQuery(e.target.value)}
+                className="flex-1 text-sm focus:outline-none"
+              />
+              <button onClick={() => setSearchModalOpen(false)} className="cursor-pointer">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="mt-4 space-y-2 max-h-72 overflow-y-auto">
+              {products
+                .filter(p => p.name.toLowerCase().includes(searchQuery.toLowerCase()) || p.shortDesc.toLowerCase().includes(searchQuery.toLowerCase()))
+                .map(p => (
+                  <button
+                    key={p.id}
+                    onClick={() => navigateTo(p.slug)}
+                    className="w-full text-left p-3 rounded-xl hover:bg-[#FAF8F2] flex items-center justify-between cursor-pointer"
+                  >
+                    <div>
+                      <p className="font-serif text-lg text-[#314B3B]">{p.name}</p>
+                      <p className="text-xs text-[#314B3B]/65">{p.category}</p>
+                    </div>
+                    <span className="text-xs uppercase tracking-wider text-[#C6A66B]">View →</span>
+                  </button>
+                ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* FLOATING WHATSAPP CONCIERGE BUTTON */}
+      <a
+        href="https://wa.me/919876500000?text=Hello%20Vitallure!%20I%20would%20like%20to%20know%20more%20about%20your%20products."
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Chat with Vitallure on WhatsApp"
+        className="fixed bottom-6 right-6 z-40 w-13 h-13 rounded-full bg-[#314B3B] text-[#FAF8F2] shadow-xl border border-[#C6A66B]/50 flex items-center justify-center hover:scale-105 transition-transform"
+      >
+        <MessageCircle className="w-6 h-6 text-[#C6A66B]" />
+      </a>
+
+      {/* NON-INTRUSIVE TOAST NOTIFICATION */}
+      {toast && (
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-6 py-3.5 rounded-full bg-[#314B3B] text-[#FAF8F2] text-xs tracking-wide shadow-2xl border border-[#C6A66B]/40 flex items-center gap-2.5">
+          <Sparkles className="w-4 h-4 text-[#C6A66B]" />
+          <span>{toast.message}</span>
+        </div>
+      )}
+    </div>
+  );
+}
